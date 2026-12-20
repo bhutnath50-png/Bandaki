@@ -139,6 +139,15 @@ function itemsTxtNep(l){return loanItems(l).map(function(x){return '- '+x.item+(
 function totalPrin(l){let t=l.principal||0;(l.topups||[]).forEach(function(x){t+=x.amt;});return t;}
 function topupsHtml(l){return (l.topups||[]).map(function(t){return '<div style="font-size:12px;color:#2c3e50">➕ Extra: '+fmt(t.amt)+' ('+(toBS(t.date)||t.date)+')</div>';}).join('');}
 function topupsTxtNep(l){return (l.topups||[]).map(function(t){return '➕ Extra: '+toNepDigits(fmt(t.amt))+' ('+(toBS(t.date)||t.date)+')';}).join('\n');}
+function findOpenLoanForCust(ci){
+let c0=data.custs[ci];if(!c0)return -1;
+for(let i=0;i<data.loans.length;i++){
+let l=data.loans[i];if(l.status!='open')continue;
+let cc=data.custs[l.cust];if(!cc)continue;
+if(cc.name.toLowerCase()==c0.name.toLowerCase()&&(cc.phone||'')==(c0.phone||''))return i;
+}
+return -1;
+}
 function custSuggest(){
 let q=(document.getElementById('custSearch').value||'').toLowerCase().trim();
 let box=document.getElementById('custSug');
@@ -259,6 +268,21 @@ let dt=document.getElementById('loanDate').value;
 if(ci<0||!p||!r||!dt)return alert('ग्राहकको नाम तलको लिस्टबाट छान्नुहोस्, पैसा, ब्याज % र मिति - सबै दिनुहोस्');
 let items=getItems();
 if(!items.length)return alert('कम्तिमा 1 टा सामान र तौल दिनुहोस्');
+let ex=findOpenLoanForCust(ci);
+if(ex>=0){
+let el=data.loans[ex];
+let cc2=calcLoan(el);
+if(confirm(data.custs[ci].name+' को एउटा चालु ऋण छ!\nCode: '+el.code+'\nबाँकी: '+fmt(Math.max(0,cc2.due))+'\n\nनयाँ पैसा + सामान यही पुरानो ऋणमा जोड्ने?\nOK = पुरानो ऋणमै जोड्ने (ब्याज पुरानो दरले)\nCancel = छुट्टै नयाँ ऋण बनाउने')){
+if(!el.topups)el.topups=[];
+el.topups.push({amt:p,date:dt,items:items});
+if(!el.items)el.items=loanItems(el);
+items.forEach(function(x){el.items.push(x);});
+selCust=-1;document.getElementById('custSearch').value='';document.getElementById('custSug').style.display='none';
+document.getElementById('itemRows').innerHTML=itemRowHtml();document.getElementById('totalLaal').innerText='';document.getElementById('principal').value='';document.getElementById('rate').value='';
+save();alert('पुरानो ऋणमा जोडियो ✅\nCode: '+el.code);
+return;
+}
+}
 data.loans.unshift({cust:+ci,code:'B-'+(1000+Math.floor(Math.random()*9000)),token:makeToken(),items:items,principal:p,rate:r,date:dt,status:'open',pays:[],topups:[],closedDate:''});
 selCust=-1;document.getElementById('custSearch').value='';document.getElementById('custSug').style.display='none';
 document.getElementById('itemRows').innerHTML=itemRowHtml();document.getElementById('totalLaal').innerText='';document.getElementById('principal').value='';document.getElementById('rate').value='';
