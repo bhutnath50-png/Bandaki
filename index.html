@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="ne">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gold Loan - Bondhoki Khata</title>
+<title>बन्धकी खाता</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}
 body{background:#FFF8E7;padding:14px;max-width:480px;margin:auto}
@@ -33,62 +33,62 @@ details summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
-<h1>🏦 Gold Loan Khata</h1>
-<p style="text-align:center;color:#666;font-size:13px">Sona Joma - Taka Loan - Sud Hisab</p>
-<p id="cloudMini" style="text-align:center;font-size:12px;color:#1e8449">☁️ Firebase: setup kora nei</p>
+<h1>🏦 बन्धकी खाता</h1>
+<p style="text-align:center;color:#666;font-size:13px">सुन धितो - पैसा ऋण - ब्याज हिसाब</p>
+<p id="cloudMini" style="text-align:center;font-size:12px;color:#1e8449">☁️ Firebase: सेटअप भएको छैन</p>
 <div class="card">
 <div class="row">
-<div style="text-align:center"><div class="grey" style="font-size:12px">Loan e Diyechi (Asol)</div><div class="bal red" id="tPrin">₹0</div></div>
-<div style="text-align:center"><div class="grey" style="font-size:12px">Sud Baki</div><div class="bal" style="color:#e67e22" id="tInt">₹0</div></div>
+<div style="text-align:center"><div class="grey" style="font-size:12px">ऋणमा दिएको (साँवा)</div><div class="bal red" id="tPrin">रू 0</div></div>
+<div style="text-align:center"><div class="grey" style="font-size:12px">ब्याज बाँकी</div><div class="bal" style="color:#e67e22" id="tInt">रू 0</div></div>
 </div>
-<div style="text-align:center;font-size:14px">💰 Total Pabo (Asol + Sud - Diyeche): <b class="green" id="tDue">₹0</b></div>
-<div style="text-align:center;font-size:13px;color:#666">Active Loan: <b id="tActive">0</b> ta | Ferot hoyeche: <b id="tClosed">0</b> ta</div>
-</div>
-<div class="card">
-<h2>➕ Notun Customer</h2>
-<input id="custName" placeholder="Customer er naam">
-<input id="custPhone" type="tel" placeholder="Phone Number">
-<button onclick="addCust()">Customer Add Koro</button>
+<div style="text-align:center;font-size:14px">💰 कुल पाउने (साँवा + ब्याज - तिरेको): <b class="green" id="tDue">रू 0</b></div>
+<div style="text-align:center;font-size:13px;color:#666">चालु ऋण: <b id="tActive">0</b> वटा | फिर्ता भएको: <b id="tClosed">0</b> वटा</div>
 </div>
 <div class="card">
-<h2>🏦 Notun Loan (Sona Joma)</h2>
+<h2>➕ नयाँ ग्राहक</h2>
+<input id="custName" placeholder="ग्राहकको नाम">
+<input id="custPhone" type="tel" placeholder="फोन नम्बर">
+<button onclick="addCust()">ग्राहक थप्नुहोस्</button>
+</div>
+<div class="card">
+<h2>🏦 नयाँ ऋण (सुन धितो)</h2>
 <select id="custSel"></select>
-<input id="itemDesc" placeholder="Ki joma rakhlo? - jemon Haar 2 bhori, Churi 4 pis">
+<input id="itemDesc" placeholder="के धितो राख्यो? - जस्तै हार २ तोला, चुरा ४ पिस">
 <div class="row">
-<input id="weight" placeholder="Ojon - jemon 2 bhori / 20 gram">
-<input id="principal" type="number" placeholder="Koto Taka Dilo? ₹">
+<input id="weight" placeholder="तौल - जस्तै २ तोला / २० ग्राम">
+<input id="principal" type="number" placeholder="कति पैसा दियौ? रू">
 </div>
 <div class="row">
-<input id="rate" type="number" step="0.1" placeholder="Mase Sud % - jemon 2">
+<input id="rate" type="number" step="0.1" placeholder="महिना ब्याज % - जस्तै २">
 <input type="date" id="loanDate">
 </div>
-<p class="grey" style="font-size:12px">⚠️ Sud % ekbar fix hole ei loan er jonno ar bodlabe na. Protteker jonno alada rate dite parbe.</p>
-<button onclick="addLoan()">Loan Save Koro</button>
+<p class="grey" style="font-size:12px">⚠️ ब्याज % एक पटक फिक्स भएपछि यो ऋणको लागि फेरि बदलिँदैन। सबैको लागि छुट्टै दर दिन सकिन्छ।</p>
+<button onclick="addLoan()">ऋण सेभ गर्नुहोस्</button>
 </div>
 <div class="card">
-<h2>📒 Sob Loan</h2>
-<input id="search" placeholder="🔍 Customer khujo - naam likho" oninput="render()">
+<h2>📒 सबै ऋण</h2>
+<input id="search" placeholder="🔍 ग्राहक खोज्नुहोस् - नाम लेख्नुहोस्" oninput="render()">
 <div class="row">
-<button class="small" style="background:#1e8449" onclick="setFilter('open')">Chalu Loan</button>
-<button class="small" style="background:#888" onclick="setFilter('closed')">Ferot Hoa</button>
-<button class="small" style="background:#B8860B" onclick="setFilter('all')">Sob</button>
+<button class="small" style="background:#1e8449" onclick="setFilter('open')">चालु ऋण</button>
+<button class="small" style="background:#888" onclick="setFilter('closed')">फिर्ता भएको</button>
+<button class="small" style="background:#B8860B" onclick="setFilter('all')">सबै</button>
 </div>
 <div id="loanList"></div>
 </div>
 <div class="card" style="padding:10px 14px">
 <details>
-<summary>☁️ Cloud Save - Firebase + 💾 Backup <span style="font-weight:400;color:#666;font-size:12px">- chap diye kholo</span></summary>
-<p class="grey" style="font-size:13px">Data Google er Firebase Cloud e save hobe. Jekono phone theke link khullei data pabe.</p>
+<summary>☁️ Cloud Save - Firebase + 💾 Backup <span style="font-weight:400;color:#666;font-size:12px">- थिचेर खोल्नुहोस्</span></summary>
+<p class="grey" style="font-size:13px">डाटा Google को Firebase Cloud मा सेभ हुन्छ। जुनसुकै फोनबाट लिंक खोल्दा पनि डाटा पाइन्छ।</p>
 <input id="cloudURL" placeholder="Firebase Database URL">
-<input id="cloudKey" placeholder="Cloud Key - nijer secret code, jemon Loan123">
+<input id="cloudKey" placeholder="Cloud Key - आफ्नो गोप्य कोड, जस्तै Loan123">
 <div class="row">
 <button onclick="saveCloudSettings()">☁️ Cloud Setting Save</button>
-<button style="background:#2c3e50" onclick="cloudSave(true)">☁️ Ekhoni Cloud e Save</button>
+<button style="background:#2c3e50" onclick="cloudSave(true)">☁️ अहिले Cloud मा Save</button>
 </div>
-<button onclick="loadFromCloud(true)">⬇️ Cloud theke Data Anbo</button>
-<p id="cloudStatus" class="grey" style="font-size:12px">Cloud setup kora nei</p>
+<button onclick="loadFromCloud(true)">⬇️ Cloud बाट डाटा ल्याउने</button>
+<p id="cloudStatus" class="grey" style="font-size:12px">Cloud सेटअप भएको छैन</p>
 <hr style="border:none;border-top:1px dashed #ddd;margin:12px 0">
-<h2>💾 Data Backup - File</h2>
+<h2>💾 डाटा Backup - File</h2>
 <div class="row">
 <button onclick="exportData()">⬇️ Backup Download</button>
 <button style="background:#2c3e50" onclick="document.getElementById('importFile').click()">📂 Backup Restore</button>
@@ -107,44 +107,44 @@ function localIsEmpty(){return (!data.loans||data.loans.length===0)&&(!data.cust
 function saveCloudSettings(){
 cloudURL=document.getElementById('cloudURL').value.trim().replace(/\/$/,'');
 cloudKey=document.getElementById('cloudKey').value.trim();
-if(!cloudURL||!cloudKey)return alert('Database URL ar Cloud Key 2 toi dao');
+if(!cloudURL||!cloudKey)return alert('Database URL र Cloud Key दुवै दिनुहोस्');
 localStorage.setItem('loanCloudURL',cloudURL);
 localStorage.setItem('loanCloudKey',cloudKey);
-cloudStatus('☁️ Cloud connect hocche...');
+cloudStatus('☁️ Cloud जोडिँदैछ...');
 fetch(cloudPath()).then(function(r){return r.json();}).then(function(res){
-if(res&&res.data&&res.data.loans&&localIsEmpty()){data=res.data;localStorage.setItem('goldLoanTime',res.updated||Date.now());localStorage.setItem('goldLoan',JSON.stringify(data));render();cloudStatus('☁️ Cloud theke purono data fire eseche ✅');alert('Cloud theke tomar purono sob data fire eseche ✅');}
-else{cloudStatus('☁️ Cloud connect hoye gelo ✅');cloudSave(true);}
-}).catch(function(e){cloudStatus('☁️ Cloud connect hoye gelo ✅');cloudSave(true);});
+if(res&&res.data&&res.data.loans&&localIsEmpty()){data=res.data;localStorage.setItem('goldLoanTime',res.updated||Date.now());localStorage.setItem('goldLoan',JSON.stringify(data));render();cloudStatus('☁️ Cloud बाट पुरानो डाटा फर्कियो ✅');alert('Cloud बाट तपाईँको पुरानो सबै डाटा फर्कियो ✅');}
+else{cloudStatus('☁️ Cloud जोडियो ✅');cloudSave(true);}
+}).catch(function(e){cloudStatus('☁️ Cloud जोडियो ✅');cloudSave(true);});
 }
 function cloudSave(manual){
 let p=cloudPath();if(!p)return;let stamp=Date.now();localStorage.setItem('goldLoanTime',stamp);
-cloudStatus('☁️ Cloud e save hocche...');
+cloudStatus('☁️ Cloud मा सेभ हुँदैछ...');
 let payload={};payload.data=data;payload.updated=stamp;
-fetch(p,{method:'PUT',body:JSON.stringify(payload)}).then(function(r){if(!r.ok)throw 0;cloudStatus('☁️ Cloud e save hoye gelo ✅ '+new Date(stamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));if(manual)alert('Cloud e save hoye gelo ✅');}).catch(function(e){cloudStatus('⚠️ Cloud e save holo na - net / URL ta check koro');});
+fetch(p,{method:'PUT',body:JSON.stringify(payload)}).then(function(r){if(!r.ok)throw 0;cloudStatus('☁️ Cloud मा सेभ भयो ✅ '+new Date(stamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));if(manual)alert('Cloud मा सेभ भयो ✅');}).catch(function(e){cloudStatus('⚠️ Cloud मा सेभ भएन - नेट / URL हेर्नुहोस्');});
 }
 function loadFromCloud(manual){
-let p=cloudPath();if(!p){if(manual)alert('Age Cloud Setting Save koro');return;}
-cloudStatus('☁️ Cloud theke data ana hocche...');
+let p=cloudPath();if(!p){if(manual)alert('पहिले Cloud Setting Save गर्नुहोस्');return;}
+cloudStatus('☁️ Cloud बाट डाटा आउँदैछ...');
 fetch(p).then(function(r){return r.json();}).then(function(res){
-if(!res||!res.data||!res.data.loans){cloudStatus('☁️ Cloud e kono data nei');if(manual)alert('Cloud e kono data pelam na');return;}
+if(!res||!res.data||!res.data.loans){cloudStatus('☁️ Cloud मा कुनै डाटा छैन');if(manual)alert('Cloud मा कुनै डाटा भेटिएन');return;}
 let lt=parseInt(localStorage.getItem('goldLoanTime')||'0');
-if(!manual&&res.updated&&res.updated<=lt){cloudStatus('☁️ Cloud e notun kichu nei');return;}
-if(manual&&!confirm('Cloud er data diye ekhon kar data bodle jabe. Pakka?'))return;
+if(!manual&&res.updated&&res.updated<=lt){cloudStatus('☁️ Cloud मा नयाँ केही छैन');return;}
+if(manual&&!confirm('Cloud को डाटाले अहिलेको डाटा बदलिन्छ। पक्का?'))return;
 data=res.data;localStorage.setItem('goldLoanTime',res.updated||Date.now());localStorage.setItem('goldLoan',JSON.stringify(data));render();
-cloudStatus('☁️ Cloud theke data chole eseche ✅');if(manual)alert('Cloud theke sob data chole eseche ✅');
-}).catch(function(e){cloudStatus('⚠️ Cloud theke ana gelo na');});
+cloudStatus('☁️ Cloud बाट डाटा आयो ✅');if(manual)alert('Cloud बाट सबै डाटा आयो ✅');
+}).catch(function(e){cloudStatus('⚠️ Cloud बाट ल्याउन सकिएन');});
 }
-function fmt(n){return '₹'+(Math.round(n*100)/100).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});}
+function fmt(n){return 'रू '+(Math.round(n*100)/100).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});}
 function save(){localStorage.setItem('goldLoan',JSON.stringify(data));localStorage.setItem('goldLoanTime',Date.now());render();cloudSave(false);}
 function exportData(){
 let blob=new Blob([JSON.stringify(data)],{type:'application/json'});
 let a=document.createElement('a');a.href=URL.createObjectURL(blob);
 a.download='gold-loan-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
-alert('Backup download hoye gelo ✅');
+alert('Backup download भयो ✅');
 }
 function importData(ev){
 let f=ev.target.files[0];if(!f)return;let r=new FileReader();
-r.onload=function(){try{let d=JSON.parse(r.result);if(!d.loans)throw 0;if(!confirm('Restore korle ekhon kar data bodle jabe. Pakka?'))return;data=d;save();alert('Backup restore hoye gelo ✅');}catch(e){alert('Ei file ta thik backup file na');}};
+r.onload=function(){try{let d=JSON.parse(r.result);if(!d.loans)throw 0;if(!confirm('Restore गर्दा अहिलेको डाटा बदलिन्छ। पक्का?'))return;data=d;save();alert('Backup restore भयो ✅');}catch(e){alert('यो फाइल ठिक backup फाइल होइन');}};
 r.readAsText(f);ev.target.value='';
 }
 function daysBetween(d1,d2){let a=new Date(d1+'T00:00:00'),b=new Date(d2+'T00:00:00');return Math.max(0,Math.floor((b-a)/86400000));}
@@ -158,47 +158,47 @@ let paid=0;l.pays.forEach(function(p){paid+=p.amt;});
 let due=l.principal+interest-paid;
 return {days:days,months:m,remDays:d,interest:interest,paid:paid,due:due};
 }
-function durTxt(c){let s='';if(c.months>0)s+=c.months+' mas ';s+=c.remDays+' din';return s;}
+function durTxt(c){let s='';if(c.months>0)s+=c.months+' महिना ';s+=c.remDays+' दिन';return s;}
 function addCust(){
 let n=document.getElementById('custName').value.trim();
-if(!n)return alert('Customer er naam dao');
+if(!n)return alert('ग्राहकको नाम दिनुहोस्');
 data.custs.push({name:n,phone:document.getElementById('custPhone').value.trim()});
 document.getElementById('custName').value='';document.getElementById('custPhone').value='';save();
-alert('Customer add hoye gelo ✅');
+alert('ग्राहक थपियो ✅');
 }
 function addLoan(){
 let ci=document.getElementById('custSel').value;
 let p=parseFloat(document.getElementById('principal').value);
 let r=parseFloat(document.getElementById('rate').value);
 let dt=document.getElementById('loanDate').value;
-if(ci===''||!p||!r||!dt)return alert('Customer, Taka, Sud % ar Date - sob dao');
+if(ci===''||!p||!r||!dt)return alert('ग्राहक, पैसा, ब्याज % र मिति - सबै दिनुहोस्');
 data.loans.unshift({cust:+ci,item:document.getElementById('itemDesc').value,weight:document.getElementById('weight').value,principal:p,rate:r,date:dt,status:'open',pays:[],closedDate:''});
 document.getElementById('itemDesc').value='';document.getElementById('weight').value='';document.getElementById('principal').value='';document.getElementById('rate').value='';
-save();alert('Loan save hoye gelo ✅');
+save();alert('ऋण सेभ भयो ✅');
 }
 function addPay(i){
-let a=parseFloat(prompt('Koto taka dilo? ₹'));
+let a=parseFloat(prompt('कति पैसा दियो? रू'));
 if(!a||a<=0)return;
-let dt=prompt('Kon date e dilo? (YYYY-MM-DD)',todayStr());
+let dt=prompt('कुन मितिमा दियो? (YYYY-MM-DD)',todayStr());
 if(!dt)return;
 data.loans[i].pays.push({amt:a,date:dt});
 save();
 }
 function releaseLoan(i){
 let l=data.loans[i],c=calcLoan(l);
-if(!confirm(l.custName||''+'\nTotal baki: '+fmt(Math.max(0,c.due))+'\nSob taka peye gecho? Sona ferot debo?'))return;
+if(!confirm('कुल बाँकी: '+fmt(Math.max(0,c.due))+'\nसबै पैसा पाइसक्नुभयो? सुन फिर्ता गर्ने?'))return;
 l.status='closed';l.closedDate=todayStr();save();
-alert('Sona ferot hoye gelo ✅ Hisab bondho.');
+alert('सुन फिर्ता भयो ✅ हिसाब बन्द।');
 }
-function delLoan(i){if(!confirm('Ei loan er sob hisab muche jabe, pakka?'))return;data.loans.splice(i,1);save();}
+function delLoan(i){if(!confirm('यो ऋणको सबै हिसाब मेटिन्छ, पक्का?'))return;data.loans.splice(i,1);save();}
 function receipt(i){
 let l=data.loans[i],c=calcLoan(l);
 let cust=data.custs[l.cust];
-let txt='🏦 GOLD LOAN RECEIPT\n'+(cust?cust.name:'')+(cust&&cust.phone?' - '+cust.phone:'')+'\n'
-+'Joma: '+(l.item||'')+(l.weight?' ('+l.weight+')':'')+'\n'
-+'Loan Date: '+l.date+'\nAsol Taka: '+fmt(l.principal)+'\nSud: '+l.rate+'% mase\n'
-+'Somoy: '+durTxt(c)+' ('+c.days+' din)\nSud Hoyeche: '+fmt(c.interest)+'\nDiyeche: '+fmt(c.paid)+'\n'
-+'Baki: '+fmt(Math.max(0,c.due))+(l.status=='closed'?'\n✅ SONA FEROT HOYE GECHE':'');
+let txt='🏦 बन्धकी रसिद\n'+(cust?cust.name:'')+(cust&&cust.phone?' - '+cust.phone:'')+'\n'
++'धितो: '+(l.item||'')+(l.weight?' ('+l.weight+')':'')+'\n'
++'ऋण मिति: '+l.date+'\nसाँवा पैसा: '+fmt(l.principal)+'\nब्याज: '+l.rate+'% महिना\n'
++'समय: '+durTxt(c)+' ('+c.days+' दिन)\nब्याज भएको: '+fmt(c.interest)+'\nतिरेको: '+fmt(c.paid)+'\n'
++'बाँकी: '+fmt(Math.max(0,c.due))+(l.status=='closed'?'\n✅ सुन फिर्ता भइसक्यो':'');
 window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
 }
 function setFilter(f){filter=f;render();}
@@ -209,7 +209,7 @@ let q=(document.getElementById('search').value||'').toLowerCase();
 let tp=0,ti=0,td=0,act=0,clo=0,html='';
 data.loans.forEach(function(l,i){
 let cust=data.custs[l.cust];
-let nm=cust?cust.name:'(Customer muche geche)';
+let nm=cust?cust.name:'(ग्राहक मेटियो)';
 if(q&&nm.toLowerCase().indexOf(q)==-1)return;
 if(filter=='open'&&l.status!='open')return;
 if(filter=='closed'&&l.status!='closed')return;
@@ -217,16 +217,16 @@ let c=calcLoan(l);
 if(l.status=='open'){tp+=l.principal;ti+=c.interest;td+=Math.max(0,c.due);act++;}
 else clo++;
 let paysHtml='';
-l.pays.forEach(function(p){paysHtml+='<div style="font-size:12px;color:#1e8449">💰 '+p.date+' - '+fmt(p.amt)+' diyeche</div>';});
-html+='<div class="loanBox"><div style="display:flex;justify-content:space-between"><b>'+nm+'</b><span class="badge '+(l.status=='open'?'open':'closed')+'">'+(l.status=='open'?'🟢 Chalu':'✅ Ferot')+'</span></div>'
-+'<div class="grey" style="font-size:13px">'+(l.item||'')+(l.weight?' | Ojon: '+l.weight:'')+'</div>'
-+'<div style="font-size:13px">📅 '+l.date+' | Asol: <b>'+fmt(l.principal)+'</b> | Sud: <b>'+l.rate+'% mase</b></div>'
-+'<div style="font-size:13px">⏱️ '+durTxt(c)+' ('+c.days+' din) | Sud hoyeche: <b style="color:#e67e22">'+fmt(c.interest)+'</b></div>'
-+'<div style="font-size:13px">Diyeche: <span class="green">'+fmt(c.paid)+'</span> | <b>Baki: <span class="red">'+fmt(Math.max(0,c.due))+'</span></b></div>'
+l.pays.forEach(function(p){paysHtml+='<div style="font-size:12px;color:#1e8449">💰 '+p.date+' - '+fmt(p.amt)+' तिर्यो</div>';});
+html+='<div class="loanBox"><div style="display:flex;justify-content:space-between"><b>'+nm+'</b><span class="badge '+(l.status=='open'?'open':'closed')+'">'+(l.status=='open'?'🟢 चालु':'✅ फिर्ता')+'</span></div>'
++'<div class="grey" style="font-size:13px">'+(l.item||'')+(l.weight?' | तौल: '+l.weight:'')+'</div>'
++'<div style="font-size:13px">📅 '+l.date+' | साँवा: <b>'+fmt(l.principal)+'</b> | ब्याज: <b>'+l.rate+'% महिना</b></div>'
++'<div style="font-size:13px">⏱️ '+durTxt(c)+' ('+c.days+' दिन) | ब्याज भएको: <b style="color:#e67e22">'+fmt(c.interest)+'</b></div>'
++'<div style="font-size:13px">तिरेको: <span class="green">'+fmt(c.paid)+'</span> | <b>बाँकी: <span class="red">'+fmt(Math.max(0,c.due))+'</span></b></div>'
 +paysHtml
-+'<div class="row" style="margin-top:6px">'+(l.status=='open'?'<button class="mini pay" onclick="addPay('+i+')">💰 Taka Dilo</button><button class="mini rel" onclick="releaseLoan('+i+')">🔓 Sona Ferot</button>':'')+'<button class="mini" style="background:#25D366" onclick="receipt('+i+')">📲 Receipt</button><button class="mini del" onclick="delLoan('+i+')">🗑️</button></div></div>';
++'<div class="row" style="margin-top:6px">'+(l.status=='open'?'<button class="mini pay" onclick="addPay('+i+')">💰 पैसा तिर्यो</button><button class="mini rel" onclick="releaseLoan('+i+')">🔓 सुन फिर्ता</button>':'')+'<button class="mini" style="background:#25D366" onclick="receipt('+i+')">📲 रसिद</button><button class="mini del" onclick="delLoan('+i+')">🗑️</button></div></div>';
 });
-document.getElementById('loanList').innerHTML=html||'Kono loan nei.';
+document.getElementById('loanList').innerHTML=html||'कुनै ऋण छैन।';
 document.getElementById('tPrin').innerText=fmt(tp);
 document.getElementById('tInt').innerText=fmt(ti);
 document.getElementById('tDue').innerText=fmt(td);
@@ -236,7 +236,7 @@ document.getElementById('tClosed').innerText=clo;
 (function(){document.getElementById('loanDate').value=todayStr();})();
 document.getElementById('cloudURL').value=cloudURL;
 document.getElementById('cloudKey').value=cloudKey;
-if(cloudURL&&cloudKey){cloudStatus('☁️ Cloud connect kora ache');loadFromCloud(false);}
+if(cloudURL&&cloudKey){cloudStatus('☁️ Cloud जोडिएको छ');loadFromCloud(false);}
 render();
 </script>
 </body>
