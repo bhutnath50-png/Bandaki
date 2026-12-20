@@ -30,6 +30,9 @@ button.rel{background:#2c3e50}
 .loanBox{border:1px solid #eee;border-radius:10px;padding:10px;margin:8px 0;background:#fffdf5}
 details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 details summary::-webkit-details-marker{display:none}
+.sug{border:1px solid #ddd;border-radius:8px;max-height:160px;overflow:auto;background:#fff;display:none}
+.sug div{padding:10px 12px;border-bottom:1px solid #eee;cursor:pointer;font-size:15px}
+.sug div:hover{background:#FFF8E7}
 @media print{body *{visibility:hidden}#slipArea,#slipArea *{visibility:visible}#slipArea{position:absolute;left:0;top:0;width:100%;display:block!important}}
 </style>
 </head>
@@ -53,7 +56,8 @@ details summary::-webkit-details-marker{display:none}
 </div>
 <div class="card">
 <h2>🏦 नयाँ ऋण (सुन धितो)</h2>
-<select id="custSel"></select>
+<input id="custSearch" placeholder="🔍 ग्राहकको नाम खोज्नुहोस् - B लेख्नुहोस्..." oninput="custSuggest()" autocomplete="off">
+<div id="custSug" class="sug"></div>
 <div id="itemRows"></div>
 <p id="totalLaal" class="grey" style="font-size:13px;font-weight:700"></p>
 <button style="background:#2c3e50" onclick="addItemRow()">➕ Aru Item Add</button>
@@ -105,6 +109,7 @@ details summary::-webkit-details-marker{display:none}
 <script>
 let data = JSON.parse(localStorage.getItem('goldLoan')||'{"custs":[],"loans":[]}');
 let filter='open';
+let selCust=-1;
 let cloudURL=(localStorage.getItem('loanCloudURL')||'').replace(/\/$/,'');
 let cloudKey=localStorage.getItem('loanCloudKey')||'';
 var BS_MONTHS=['बैशाख','जेठ','असार','साउन','भदौ','असोज','कार्तिक','मंसिर','पुस','माघ','फागुन','चैत'];
@@ -131,6 +136,26 @@ return n+' लाल = '+t+' तोला';
 function loanItems(l){if(l.items&&l.items.length)return l.items;if(l.item)return [{item:l.item,pcs:l.pcs,weight:l.weight}];return [];}
 function itemsHtml(l){return loanItems(l).map(function(x){return '<div class="grey" style="font-size:13px">• '+x.item+(x.pcs?' - '+x.pcs+' पिस':'')+' | तौल: '+weightTxt(x.weight)+'</div>';}).join('');}
 function itemsTxtNep(l){return loanItems(l).map(function(x){return '- '+x.item+(x.pcs?' - '+toNepDigits(x.pcs)+' पिस':'')+' ('+toNepDigits(weightTxt(x.weight))+')';}).join('\n');}
+function custSuggest(){
+let q=(document.getElementById('custSearch').value||'').toLowerCase().trim();
+let box=document.getElementById('custSug');
+selCust=-1;
+if(!q){box.style.display='none';box.innerHTML='';return;}
+let html='';
+data.custs.forEach(function(c,i){
+if(c.name.toLowerCase().indexOf(q)>-1){
+html+='<div onclick="pickCust('+i+')">'+c.name+(c.phone?' - '+c.phone:'')+'</div>';
+}
+});
+if(!html)html='<div style="color:#c0392b">❌ यो नामको ग्राहक छैन - माथि नयाँ ग्राहकमा थप्नुहोस्</div>';
+box.innerHTML=html;box.style.display='block';
+}
+function pickCust(i){
+selCust=i;
+let c=data.custs[i];
+document.getElementById('custSearch').value=c.name+(c.phone?' - '+c.phone:'');
+document.getElementById('custSug').style.display='none';
+}
 var ITEM_OPTS='<option value="Necklace">Necklace</option><option value="Ranihaar">Ranihaar</option><option value="Chura">Chura</option><option value="Aunthi">Aunthi</option><option value="Bracelet">Bracelet</option><option value="Chain">Chain</option><option value="Jhumka">Jhumka</option><option value="Tikka">Tikka</option><option value="Mangalsutra">Mangalsutra</option><option value="Tilhri">Tilhri</option><option value="Jantar">Jantar</option><option value="Aru">Aru (Other)</option>';
 var PCS_OPTS='<option value="">कति पिस / थान?</option><option value="1">1 पिस</option><option value="2">2 पिस</option><option value="3">3 पिस</option><option value="4">4 पिस</option><option value="5">5 पिस</option>';
 function itemRowHtml(){return '<div class="itemRow" style="border:1px dashed #ddd;border-radius:8px;padding:8px;margin:6px 0">'
@@ -217,14 +242,16 @@ document.getElementById('custName').value='';document.getElementById('custPhone'
 alert('ग्राहक थपियो ✅');
 }
 function addLoan(){
-let ci=document.getElementById('custSel').value;
+let ci=selCust;
+if(ci<0){let q=(document.getElementById('custSearch').value||'').trim().toLowerCase();data.custs.forEach(function(c,i){if(c.name.toLowerCase()==q)ci=i;});}
 let p=parseFloat(document.getElementById('principal').value);
 let r=parseFloat(document.getElementById('rate').value);
 let dt=document.getElementById('loanDate').value;
-if(ci===''||!p||!r||!dt)return alert('ग्राहक, पैसा, ब्याज % र मिति - सबै दिनुहोस्');
+if(ci<0||!p||!r||!dt)return alert('ग्राहकको नाम तलको लिस्टबाट छान्नुहोस्, पैसा, ब्याज % र मिति - सबै दिनुहोस्');
 let items=getItems();
 if(!items.length)return alert('कम्तिमा 1 टा सामान र तौल दिनुहोस्');
 data.loans.unshift({cust:+ci,code:'B-'+(1000+Math.floor(Math.random()*9000)),token:makeToken(),items:items,principal:p,rate:r,date:dt,status:'open',pays:[],closedDate:''});
+selCust=-1;document.getElementById('custSearch').value='';document.getElementById('custSug').style.display='none';
 document.getElementById('itemRows').innerHTML=itemRowHtml();document.getElementById('totalLaal').innerText='';document.getElementById('principal').value='';document.getElementById('rate').value='';
 save();alert('ऋण सेभ भयो ✅');
 }
@@ -321,8 +348,6 @@ document.getElementById('custLoan').innerHTML=html;
 function setFilter(f){filter=f;render();}
 function render(){
 ensureCodes();
-let sel=document.getElementById('custSel');sel.innerHTML='';
-data.custs.forEach(function(c,i){sel.innerHTML+='<option value="'+i+'">'+c.name+(c.phone?' - '+c.phone:'')+'</option>';});
 let q=(document.getElementById('search').value||'').toLowerCase();
 let tp=0,ti=0,td=0,act=0,clo=0,html='';
 data.loans.forEach(function(l,i){
