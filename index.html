@@ -56,7 +56,7 @@ details summary::-webkit-details-marker{display:none}
 </div>
 <div class="card">
 <h2>🏦 नयाँ ऋण (सुन धितो)</h2>
-<input id="custSearch" placeholder="🔍 ग्राहकको नाम खोज्नुहोस् - B लेख्नुहोस्..." oninput="custSuggest()" autocomplete="off">
+<input id="custSearch" placeholder="🔍 নাম वा फोन नम्बरले खोज्नुहोस्..." oninput="custSuggest()" autocomplete="off">
 <div id="custSug" class="sug"></div>
 <div id="itemRows"></div>
 <p id="totalLaal" class="grey" style="font-size:13px;font-weight:700"></p>
@@ -72,7 +72,7 @@ details summary::-webkit-details-marker{display:none}
 </div>
 <div class="card">
 <h2>📒 सबै ऋण</h2>
-<input id="search" placeholder="🔍 ग्राहक खोज्नुहोस् - नाम लेख्नुहोस्" oninput="render()">
+<input id="search" placeholder="🔍 नाम वा फोन नम्बरले खोज्नुहोस्" oninput="render()">
 <div class="row">
 <button class="small" style="background:#1e8449" onclick="setFilter('open')">चालु ऋण</button>
 <button class="small" style="background:#888" onclick="setFilter('closed')">फिर्ता भएको</button>
@@ -155,11 +155,11 @@ selCust=-1;
 if(!q){box.style.display='none';box.innerHTML='';return;}
 let html='';
 data.custs.forEach(function(c,i){
-if(c.name.toLowerCase().indexOf(q)>-1){
+if(c.name.toLowerCase().indexOf(q)>-1||(c.phone||'').indexOf(q)>-1){
 html+='<div onclick="pickCust('+i+')">'+c.name+(c.phone?' - '+c.phone:'')+'</div>';
 }
 });
-if(!html)html='<div style="color:#c0392b">❌ यो नामको ग्राहक छैन - माथि नयाँ ग्राहकमा थप्नुहोस्</div>';
+if(!html)html='<div style="color:#c0392b">❌ यो नाम / नम्बरको ग्राहक छैन - माथि नयाँ ग्राहकमा थप्नुहोस्</div>';
 box.innerHTML=html;box.style.display='block';
 }
 function pickCust(i){
@@ -390,7 +390,8 @@ let tp=0,ti=0,td=0,act=0,clo=0,html='';
 data.loans.forEach(function(l,i){
 let cust=data.custs[l.cust];
 let nm=cust?cust.name:'(ग्राहक मेटियो)';
-if(q&&nm.toLowerCase().indexOf(q)==-1)return;
+let ph=cust&&cust.phone?cust.phone:'';
+if(q&&nm.toLowerCase().indexOf(q)==-1&&ph.indexOf(q)==-1)return;
 if(filter=='open'&&l.status!='open')return;
 if(filter=='closed'&&l.status!='closed')return;
 let c=calcLoan(l);
