@@ -30,6 +30,7 @@ button.rel{background:#2c3e50}
 .loanBox{border:1px solid #eee;border-radius:10px;padding:10px;margin:8px 0;background:#fffdf5}
 details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
 details summary::-webkit-details-marker{display:none}
+@media print{body *{visibility:hidden}#slipArea,#slipArea *{visibility:visible}#slipArea{position:absolute;left:0;top:0;width:100%;display:block!important}}
 </style>
 </head>
 <body>
@@ -53,7 +54,24 @@ details summary::-webkit-details-marker{display:none}
 <div class="card">
 <h2>🏦 नयाँ ऋण (सुन धितो)</h2>
 <select id="custSel"></select>
-<input id="itemDesc" placeholder="के धितो राख्यो? - जस्तै हार २ तोला, चुरा ४ पिस">
+<div class="row">
+<select id="itemSel" onchange="onItemChange()">
+<option value="Necklace">Necklace</option>
+<option value="Ranihaar">Ranihaar</option>
+<option value="Chura">Chura</option>
+<option value="Aunthi">Aunthi</option>
+<option value="Bracelet">Bracelet</option>
+<option value="Chain">Chain</option>
+<option value="Jhumka">Jhumka</option>
+<option value="Tikka">Tikka</option>
+<option value="Mangalsutra">Mangalsutra</option>
+<option value="Tilhri">Tilhri</option>
+<option value="Jantar">Jantar</option>
+<option value="Aru">Aru (Other)</option>
+</select>
+<input id="itemPcs" type="number" placeholder="कति पिस / थान?">
+</div>
+<input id="itemOther" placeholder="सामानको नाम लेख्नुहोस्" style="display:none">
 <div class="row">
 <input id="weight" placeholder="तौल - जस्तै २ तोला / २० ग्राम">
 <input id="principal" type="number" placeholder="कति पैसा दियौ? रू">
@@ -74,6 +92,11 @@ details summary::-webkit-details-marker{display:none}
 <button class="small" style="background:#B8860B" onclick="setFilter('all')">सबै</button>
 </div>
 <div id="loanList"></div>
+</div>
+<div class="card" id="slipCard" style="display:none">
+<h2>🧾 Receive Slip - Joma Roshid</h2>
+<div id="slipArea"></div>
+<div class="row"><button onclick="window.print()">🖨️ Print / PDF</button><button style="background:#25D366" onclick="shareSlip()">📲 WhatsApp e Pathao</button></div>
 </div>
 <div class="card" style="padding:10px 14px">
 <details>
@@ -166,14 +189,21 @@ data.custs.push({name:n,phone:document.getElementById('custPhone').value.trim()}
 document.getElementById('custName').value='';document.getElementById('custPhone').value='';save();
 alert('ग्राहक थपियो ✅');
 }
+function onItemChange(){
+let o=document.getElementById('itemOther');
+o.style.display=(document.getElementById('itemSel').value=='Aru')?'block':'none';
+}
 function addLoan(){
 let ci=document.getElementById('custSel').value;
 let p=parseFloat(document.getElementById('principal').value);
 let r=parseFloat(document.getElementById('rate').value);
 let dt=document.getElementById('loanDate').value;
 if(ci===''||!p||!r||!dt)return alert('ग्राहक, पैसा, ब्याज % र मिति - सबै दिनुहोस्');
-data.loans.unshift({cust:+ci,item:document.getElementById('itemDesc').value,weight:document.getElementById('weight').value,principal:p,rate:r,date:dt,status:'open',pays:[],closedDate:''});
-document.getElementById('itemDesc').value='';document.getElementById('weight').value='';document.getElementById('principal').value='';document.getElementById('rate').value='';
+let it=document.getElementById('itemSel').value;
+if(it=='Aru')it=document.getElementById('itemOther').value.trim()||'Aru';
+let pcs=document.getElementById('itemPcs').value;
+data.loans.unshift({cust:+ci,item:it,pcs:pcs,weight:document.getElementById('weight').value,principal:p,rate:r,date:dt,status:'open',pays:[],closedDate:''});
+document.getElementById('itemPcs').value='';document.getElementById('itemOther').value='';document.getElementById('weight').value='';document.getElementById('principal').value='';document.getElementById('rate').value='';
 save();alert('ऋण सेभ भयो ✅');
 }
 function addPay(i){
@@ -191,11 +221,36 @@ l.status='closed';l.closedDate=todayStr();save();
 alert('सुन फिर्ता भयो ✅ हिसाब बन्द।');
 }
 function delLoan(i){if(!confirm('यो ऋणको सबै हिसाब मेटिन्छ, पक्का?'))return;data.loans.splice(i,1);save();}
+let lastSlip='';
+function showSlip(i){
+let l=data.loans[i],c=calcLoan(l);
+let cust=data.custs[l.cust];
+let nm=cust?cust.name:'';let ph=cust&&cust.phone?cust.phone:'';
+let html='<div style="border:2px solid #B8860B;border-radius:10px;padding:14px;text-align:center"><h2 style="margin:0;color:#B8860B">🏦 बन्धकी रसिद - RECEIVE SLIP</h2>'
++'<p style="font-size:13px;margin:4px 0">सुन धितो राखेको रसिद</p><hr>'
++'<table style="width:100%;font-size:14px;text-align:left"><tr><td>मिति / Date:</td><td><b>'+l.date+'</b></td></tr>'
++'<tr><td>ग्राहक / Customer:</td><td><b>'+nm+'</b></td></tr>'
++'<tr><td>फोन / Phone:</td><td><b>'+(ph||'-')+'</b></td></tr>'
++'<tr><td>सामान / Item:</td><td><b>'+(l.item||'')+(l.pcs?' - '+l.pcs+' पिस':'')+'</b></td></tr>'
++'<tr><td>तौल / Weight:</td><td><b>'+(l.weight||'-')+'</b></td></tr>'
++'<tr><td>ऋण रकम / Loan:</td><td><b>'+fmt(l.principal)+'</b></td></tr>'
++'<tr><td>ब्याज / Interest:</td><td><b>'+l.rate+'% महिना</b></td></tr></table><hr>'
++'<p style="font-size:12px;text-align:left">माथिको सामान मैले बन्धकीमा राखेको हो। पैसा र ब्याज तिरेपछि सामान फिर्ता पाउनेछु।<br>Above item is kept as mortgage. Item will be returned after full payment with interest.</p>'
++'<div style="display:flex;justify-content:space-between;margin-top:26px;font-size:13px"><span>ग्राहकको हस्ताक्षर<br>Customer Sign</span><span>पसलको हस्ताक्षर<br>Shop Sign</span></div></div>';
+document.getElementById('slipArea').innerHTML=html;
+document.getElementById('slipCard').style.display='block';
+lastSlip='🏦 बन्धकी रसिद - RECEIVE SLIP\nमिति: '+l.date+'\nग्राहक: '+nm+(ph?' - '+ph:'')+'\nसामान: '+(l.item||'')+(l.pcs?' - '+l.pcs+' पिस':'')+'\nतौल: '+(l.weight||'-')+'\nऋण रकम: '+fmt(l.principal)+'\nब्याज: '+l.rate+'% महिना\n\nमाथिको सामान बन्धकीमा राखेको हो।';
+document.getElementById('slipCard').scrollIntoView();
+}
+function shareSlip(){
+if(!lastSlip)return alert('पहिले Receive Slip खोल्नुहोस्');
+window.open('https://wa.me/?text='+encodeURIComponent(lastSlip),'_blank');
+}
 function receipt(i){
 let l=data.loans[i],c=calcLoan(l);
 let cust=data.custs[l.cust];
 let txt='🏦 बन्धकी रसिद\n'+(cust?cust.name:'')+(cust&&cust.phone?' - '+cust.phone:'')+'\n'
-+'धितो: '+(l.item||'')+(l.weight?' ('+l.weight+')':'')+'\n'
++'धितो: '+(l.item||'')+(l.pcs?' - '+l.pcs+' पिस':'')+(l.weight?' ('+l.weight+')':'')+'\n'
 +'ऋण मिति: '+l.date+'\nसाँवा पैसा: '+fmt(l.principal)+'\nब्याज: '+l.rate+'% महिना\n'
 +'समय: '+durTxt(c)+' ('+c.days+' दिन)\nब्याज भएको: '+fmt(c.interest)+'\nतिरेको: '+fmt(c.paid)+'\n'
 +'बाँकी: '+fmt(Math.max(0,c.due))+(l.status=='closed'?'\n✅ सुन फिर्ता भइसक्यो':'');
@@ -219,12 +274,12 @@ else clo++;
 let paysHtml='';
 l.pays.forEach(function(p){paysHtml+='<div style="font-size:12px;color:#1e8449">💰 '+p.date+' - '+fmt(p.amt)+' तिर्यो</div>';});
 html+='<div class="loanBox"><div style="display:flex;justify-content:space-between"><b>'+nm+'</b><span class="badge '+(l.status=='open'?'open':'closed')+'">'+(l.status=='open'?'🟢 चालु':'✅ फिर्ता')+'</span></div>'
-+'<div class="grey" style="font-size:13px">'+(l.item||'')+(l.weight?' | तौल: '+l.weight:'')+'</div>'
++'<div class="grey" style="font-size:13px">'+(l.item||'')+(l.pcs?' - '+l.pcs+' पिस':'')+(l.weight?' | तौल: '+l.weight:'')+'</div>'
 +'<div style="font-size:13px">📅 '+l.date+' | साँवा: <b>'+fmt(l.principal)+'</b> | ब्याज: <b>'+l.rate+'% महिना</b></div>'
 +'<div style="font-size:13px">⏱️ '+durTxt(c)+' ('+c.days+' दिन) | ब्याज भएको: <b style="color:#e67e22">'+fmt(c.interest)+'</b></div>'
 +'<div style="font-size:13px">तिरेको: <span class="green">'+fmt(c.paid)+'</span> | <b>बाँकी: <span class="red">'+fmt(Math.max(0,c.due))+'</span></b></div>'
 +paysHtml
-+'<div class="row" style="margin-top:6px">'+(l.status=='open'?'<button class="mini pay" onclick="addPay('+i+')">💰 पैसा तिर्यो</button><button class="mini rel" onclick="releaseLoan('+i+')">🔓 सुन फिर्ता</button>':'')+'<button class="mini" style="background:#25D366" onclick="receipt('+i+')">📲 रसिद</button><button class="mini del" onclick="delLoan('+i+')">🗑️</button></div></div>';
++'<div class="row" style="margin-top:6px">'+(l.status=='open'?'<button class="mini pay" onclick="addPay('+i+')">💰 पैसा तिर्यो</button><button class="mini rel" onclick="releaseLoan('+i+')">🔓 सुन फिर्ता</button>':'')+'<button class="mini" style="background:#6c5b2e" onclick="showSlip('+i+')">🧾 Receive Slip</button><button class="mini" style="background:#25D366" onclick="receipt('+i+')">📲 रसिद</button><button class="mini del" onclick="delLoan('+i+')">🗑️</button></div></div>';
 });
 document.getElementById('loanList').innerHTML=html||'कुनै ऋण छैन।';
 document.getElementById('tPrin').innerText=fmt(tp);
