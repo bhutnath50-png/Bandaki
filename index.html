@@ -105,7 +105,7 @@ details summary::-webkit-details-marker{display:none}
 <div class="card" id="slipCard" style="display:none">
 <h2>🧾 Receive Slip - Joma Roshid</h2>
 <div id="slipArea"></div>
-<div class="row"><button onclick="window.print()">🖨️ Print / PDF</button><button style="background:#25D366" onclick="shareSlip()">📲 WhatsApp e Pathao</button></div>
+<div class="row"><button onclick="window.print()">🖨️ Print / PDF</button></div>
 </div>
 <div class="card" style="padding:10px 14px">
 <details>
@@ -291,7 +291,7 @@ function shareSlip(){
 if(!lastSlip)return alert('पहिले Receive Slip खोल्नुहोस्');
 window.open('https://wa.me/?text='+encodeURIComponent(lastSlip),'_blank');
 }
-function receipt(i){
+function receiptTxt(i){
 let l=data.loans[i],c=calcLoan(l);
 let cust=data.custs[l.cust];
 let txt='🏦 बन्धकी रसिद\nकोड / Code: '+(l.code||'-')+'\n'+(cust?cust.name:'')+(cust&&cust.phone?' - '+toNepDigits(cust.phone):'')+'\n'
@@ -299,7 +299,10 @@ let txt='🏦 बन्धकी रसिद\nकोड / Code: '+(l.code||'-')
 +'ऋण मिति: '+(toBS(l.date)||l.date)+'\nसाँवा पैसा: '+toNepDigits(fmt(l.principal))+'\nब्याज: '+toNepDigits(l.rate)+'% महिना\n'
 +'समय: '+toNepDigits(durTxt(c))+' ('+toNepDigits(c.days)+' दिन)\nब्याज भएको: '+toNepDigits(fmt(c.interest))+'\nतिरेको: '+toNepDigits(fmt(c.paid))+'\n'
 +'बाँकी: '+toNepDigits(fmt(Math.max(0,c.due)))+(l.status=='closed'?'\n✅ सुन फिर्ता भइसक्यो':'');
-window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+return txt;
+}
+function receipt(i){
+window.open('https://wa.me/?text='+encodeURIComponent(receiptTxt(i)),'_blank');
 }
 function custLink(i){
 if(!cloudURL||!cloudKey)return alert('पहिले Cloud Setting Save गर्नुहोस् - नत्र लिंक काम गर्दैन');
@@ -307,7 +310,7 @@ let l=data.loans[i];
 if(!l.token){l.token=makeToken();save();}
 let base=location.origin+location.pathname;
 let link=base+'?c='+l.code+'-'+l.token+'&u='+encodeURIComponent(cloudURL)+'&k='+encodeURIComponent(cloudKey);
-let txt='🏦 बन्धकी खाता - तपाईँको ऋण\nCode: '+l.code+'\n\nतपाईँको ऋणको हिसाब जुनसुकै बेला यो लिंकमा हेर्न सक्नुहुन्छ:\n'+link+'\n\n(यो लिंक अरूलाई नपठाउनुहोस्)';
+let txt=receiptTxt(i)+'\n\n🔗 तपाईँको लिंक - जुनसुकै बेला हिसाब हेर्नुहोस्:\n'+link+'\n\n(यो लिंक अरूलाई नपठाउनुहोस्)';
 window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
 }
 function showCustomerView(c,u,k){
