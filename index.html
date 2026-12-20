@@ -326,7 +326,7 @@ fetch(decodeURIComponent(u)+'/goldLoan/'+encodeURIComponent(k)+'.json').then(fun
 if(!res||!res.data||!res.data.loans)throw 0;
 let d=res.data;let l=null;
 d.loans.forEach(function(x){if((x.code+'-'+x.token)===c)l=x;});
-if(!l){document.getElementById('custLoan').innerHTML='❌ यो कोडको ऋण भेटिएन।';return;}
+if(!l){document.getElementById('custLoan').innerHTML='❌ यो कोडको ऋण भेटिएन।<br>Code: '+c;return;}
 let cust=d.custs[l.cust];
 let cc=calcLoan(l);
 let html='<hr><div style="text-align:left">'
@@ -343,7 +343,7 @@ let html='<hr><div style="text-align:left">'
 +'<div>'+(l.status=='closed'?'✅ सुन फिर्ता भइसक्यो':'🟢 ऋण चालु छ')+'</div>'
 +'</div><p class="grey" style="font-size:12px">यो हिसाब आजको मिति अनुसार हो।</p>';
 document.getElementById('custLoan').innerHTML=html;
-}).catch(function(e){document.getElementById('custLoan').innerHTML='❌ डाटा लोड भएन। नेट हेर्नुहोस् वा पसलबाट नयाँ लिंक लिनुहोस्।';});
+}).catch(function(e){document.getElementById('custLoan').innerHTML='❌ डाटा लोड भएन।<br>Key: '+k+'<br>URL: '+decodeURIComponent(u)+'<br>Error: '+e+'<br>नयाँ लिंक लिनुहोस्।';});
 }
 function setFilter(f){filter=f;render();}
 function render(){
