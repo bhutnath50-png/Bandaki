@@ -223,7 +223,7 @@ let paid=0;l.pays.forEach(function(p){paid+=p.amt;});
 let due=l.principal+interest-paid;
 return {days:days,months:m,remDays:d,interest:interest,paid:paid,due:due};
 }
-function durTxt(c){let s='';if(c.months>0)s+=c.months+' महिना ';s+=c.remDays+' दिन';return s;}
+function durTxt(c){if(c.months==0&&c.remDays==0)return 'आजै';let s='';if(c.months>0)s+=c.months+' महिना ';s+=c.remDays+' दिन';return s;}
 function addCust(){
 let n=document.getElementById('custName').value.trim();
 if(!n)return alert('ग्राहकको नाम दिनुहोस्');
@@ -365,7 +365,7 @@ html+='<div class="loanBox"><div style="display:flex;justify-content:space-betwe
 +'<div style="font-size:13px">⏱️ '+durTxt(c)+' ('+c.days+' दिन) | ब्याज भएको: <b style="color:#e67e22">'+fmt(c.interest)+'</b></div>'
 +'<div style="font-size:13px">तिरेको: <span class="green">'+fmt(c.paid)+'</span> | <b>बाँकी: <span class="red">'+fmt(Math.max(0,c.due))+'</span></b></div>'
 +paysHtml
-+'<div class="row" style="margin-top:6px">'+(l.status=='open'?'<button class="mini pay" onclick="addPay('+i+')">💰 पैसा तिर्यो</button><button class="mini rel" onclick="releaseLoan('+i+')">🔓 सुन फिर्ता</button>':'')+'<button class="mini" style="background:#6c5b2e" onclick="showSlip('+i+')">🧾 Receive Slip</button><button class="mini" style="background:#8e44ad" onclick="custLink('+i+')">🔗 Customer Link</button><button class="mini" style="background:#25D366" onclick="receipt('+i+')">📲 रसिद</button><button class="mini del" onclick="delLoan('+i+')">🗑️</button></div></div>';
++'<div class="row" style="margin-top:6px">'+(l.status=='open'?'<button class="mini pay" onclick="addPay('+i+')">💰 पैसा तिर्यो</button><button class="mini rel" onclick="releaseLoan('+i+')">🔓 सुन फिर्ता</button>':'')+'<button class="mini" style="background:#6c5b2e" onclick="showSlip('+i+')">🧾 Receive Slip</button><button class="mini" style="background:#8e44ad" onclick="custLink('+i+')">🔗 Customer Link</button><button class="mini del" onclick="delLoan('+i+')">🗑️</button></div></div>';
 });
 document.getElementById('loanList').innerHTML=html||'कुनै ऋण छैन।';
 document.getElementById('tPrin').innerText=fmt(tp);
