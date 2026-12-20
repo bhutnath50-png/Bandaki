@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gold Loan - Bondhoki Khata</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}
+body{background:#FFF8E7;padding:14px;max-width:480px;margin:auto}
+h1{text-align:center;color:#B8860B;font-size:22px;margin:8px 0}
+h2{font-size:16px;margin:14px 0 8px;color:#333}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ddd;font-size:15px}
+button{background:#B8860B;color:#fff;border:none;font-weight:700;cursor:pointer}
+button.small{width:auto;padding:6px 12px;font-size:13px;background:#888}
+button.del{background:#c0392b}
+button.pay{background:#1e8449}
+button.rel{background:#2c3e50}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.bal{font-size:20px;font-weight:800;text-align:center;margin:6px 0}
+.green{color:#1e8449}.red{color:#c0392b}.grey{color:#666}
+.entry{padding:10px 0;border-bottom:1px dashed #eee;font-size:14px}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;color:#fff}
+.open{background:#1e8449}.closed{background:#888}
+.mini{width:auto;padding:5px 9px;font-size:12px;margin:2px}
+.mini.del{background:#c0392b}
+.mini.pay{background:#1e8449}
+.mini.rel{background:#2c3e50}
+.loanBox{border:1px solid #eee;border-radius:10px;padding:10px;margin:8px 0;background:#fffdf5}
+details summary{cursor:pointer;font-weight:700;padding:4px 0;list-style:none}
+details summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<h1>🏦 Gold Loan Khata</h1>
+<p style="text-align:center;color:#666;font-size:13px">Sona Joma - Taka Loan - Sud Hisab</p>
+<p id="cloudMini" style="text-align:center;font-size:12px;color:#1e8449">☁️ Firebase: setup kora nei</p>
+<div class="card">
+<div class="row">
+<div style="text-align:center"><div class="grey" style="font-size:12px">Loan e Diyechi (Asol)</div><div class="bal red" id="tPrin">₹0</div></div>
+<div style="text-align:center"><div class="grey" style="font-size:12px">Sud Baki</div><div class="bal" style="color:#e67e22" id="tInt">₹0</div></div>
+</div>
+<div style="text-align:center;font-size:14px">💰 Total Pabo (Asol + Sud - Diyeche): <b class="green" id="tDue">₹0</b></div>
+<div style="text-align:center;font-size:13px;color:#666">Active Loan: <b id="tActive">0</b> ta | Ferot hoyeche: <b id="tClosed">0</b> ta</div>
+</div>
+<div class="card">
+<h2>➕ Notun Customer</h2>
+<input id="custName" placeholder="Customer er naam">
+<input id="custPhone" type="tel" placeholder="Phone Number">
+<button onclick="addCust()">Customer Add Koro</button>
+</div>
+<div class="card">
+<h2>🏦 Notun Loan (Sona Joma)</h2>
+<select id="custSel"></select>
+<input id="itemDesc" placeholder="Ki joma rakhlo? - jemon Haar 2 bhori, Churi 4 pis">
+<div class="row">
+<input id="weight" placeholder="Ojon - jemon 2 bhori / 20 gram">
+<input id="principal" type="number" placeholder="Koto Taka Dilo? ₹">
+</div>
+<div class="row">
+<input id="rate" type="number" step="0.1" placeholder="Mase Sud % - jemon 2">
+<input type="date" id="loanDate">
+</div>
+<p class="grey" style="font-size:12px">⚠️ Sud % ekbar fix hole ei loan er jonno ar bodlabe na. Protteker jonno alada rate dite parbe.</p>
+<button onclick="addLoan()">Loan Save Koro</button>
+</div>
+<div class="card">
+<h2>📒 Sob Loan</h2>
+<input id="search" placeholder="🔍 Customer khujo - naam likho" oninput="render()">
+<div class="row">
+<button class="small" style="background:#1e8449" onclick="setFilter('open')">Chalu Loan</button>
+<button class="small" style="background:#888" onclick="setFilter('closed')">Ferot Hoa</button>
+<button class="small" style="background:#B8860B" onclick="setFilter('all')">Sob</button>
+</div>
+<div id="loanList"></div>
+</div>
+<div class="card" style="padding:10px 14px">
+<details>
+<summary>☁️ Cloud Save - Firebase + 💾 Backup <span style="font-weight:400;color:#666;font-size:12px">- chap diye kholo</span></summary>
+<p class="grey" style="font-size:13px">Data Google er Firebase Cloud e save hobe. Jekono phone theke link khullei data pabe.</p>
+<input id="cloudURL" placeholder="Firebase Database URL">
+<input id="cloudKey" placeholder="Cloud Key - nijer secret code, jemon Loan123">
+<div class="row">
+<button onclick="saveCloudSettings()">☁️ Cloud Setting Save</button>
+<button style="background:#2c3e50" onclick="cloudSave(true)">☁️ Ekhoni Cloud e Save</button>
+</div>
+<button onclick="loadFromCloud(true)">⬇️ Cloud theke Data Anbo</button>
+<p id="cloudStatus" class="grey" style="font-size:12px">Cloud setup kora nei</p>
+<hr style="border:none;border-top:1px dashed #ddd;margin:12px 0">
+<h2>💾 Data Backup - File</h2>
+<div class="row">
+<button onclick="exportData()">⬇️ Backup Download</button>
+<button style="background:#2c3e50" onclick="document.getElementById('importFile').click()">📂 Backup Restore</button>
+</div>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+</details>
+</div>
+<script>
+let data = JSON.parse(localStorage.getItem('goldLoan')||'{"custs":[],"loans":[]}');
+let filter='open';
+let cloudURL=(localStorage.getItem('loanCloudURL')||'').replace(/\/$/,'');
+let cloudKey=localStorage.getItem('loanCloudKey')||'';
+function cloudPath(){if(!cloudURL||!cloudKey)return '';return cloudURL+'/goldLoan/'+encodeURIComponent(cloudKey)+'.json';}
+function cloudStatus(t){document.getElementById('cloudStatus').innerText=t;document.getElementById('cloudMini').innerText=t;}
+function localIsEmpty(){return (!data.loans||data.loans.length===0)&&(!data.custs||data.custs.length===0);}
+function saveCloudSettings(){
+cloudURL=document.getElementById('cloudURL').value.trim().replace(/\/$/,'');
+cloudKey=document.getElementById('cloudKey').value.trim();
+if(!cloudURL||!cloudKey)return alert('Database URL ar Cloud Key 2 toi dao');
+localStorage.setItem('loanCloudURL',cloudURL);
+localStorage.setItem('loanCloudKey',cloudKey);
+cloudStatus('☁️ Cloud connect hocche...');
+fetch(cloudPath()).then(function(r){return r.json();}).then(function(res){
+if(res&&res.data&&res.data.loans&&localIsEmpty()){data=res.data;localStorage.setItem('goldLoanTime',res.updated||Date.now());localStorage.setItem('goldLoan',JSON.stringify(data));render();cloudStatus('☁️ Cloud theke purono data fire eseche ✅');alert('Cloud theke tomar purono sob data fire eseche ✅');}
+else{cloudStatus('☁️ Cloud connect hoye gelo ✅');cloudSave(true);}
+}).catch(function(e){cloudStatus('☁️ Cloud connect hoye gelo ✅');cloudSave(true);});
+}
+function cloudSave(manual){
+let p=cloudPath();if(!p)return;let stamp=Date.now();localStorage.setItem('goldLoanTime',stamp);
+cloudStatus('☁️ Cloud e save hocche...');
+let payload={};payload.data=data;payload.updated=stamp;
+fetch(p,{method:'PUT',body:JSON.stringify(payload)}).then(function(r){if(!r.ok)throw 0;cloudStatus('☁️ Cloud e save hoye gelo ✅ '+new Date(stamp).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));if(manual)alert('Cloud e save hoye gelo ✅');}).catch(function(e){cloudStatus('⚠️ Cloud e save holo na - net / URL ta check koro');});
+}
+function loadFromCloud(manual){
+let p=cloudPath();if(!p){if(manual)alert('Age Cloud Setting Save koro');return;}
+cloudStatus('☁️ Cloud theke data ana hocche...');
+fetch(p).then(function(r){return r.json();}).then(function(res){
+if(!res||!res.data||!res.data.loans){cloudStatus('☁️ Cloud e kono data nei');if(manual)alert('Cloud e kono data pelam na');return;}
+let lt=parseInt(localStorage.getItem('goldLoanTime')||'0');
+if(!manual&&res.updated&&res.updated<=lt){cloudStatus('☁️ Cloud e notun kichu nei');return;}
+if(manual&&!confirm('Cloud er data diye ekhon kar data bodle jabe. Pakka?'))return;
+data=res.data;localStorage.setItem('goldLoanTime',res.updated||Date.now());localStorage.setItem('goldLoan',JSON.stringify(data));render();
+cloudStatus('☁️ Cloud theke data chole eseche ✅');if(manual)alert('Cloud theke sob data chole eseche ✅');
+}).catch(function(e){cloudStatus('⚠️ Cloud theke ana gelo na');});
+}
+function fmt(n){return '₹'+(Math.round(n*100)/100).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});}
+function save(){localStorage.setItem('goldLoan',JSON.stringify(data));localStorage.setItem('goldLoanTime',Date.now());render();cloudSave(false);}
+function exportData(){
+let blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);
+a.download='gold-loan-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+alert('Backup download hoye gelo ✅');
+}
+function importData(ev){
+let f=ev.target.files[0];if(!f)return;let r=new FileReader();
+r.onload=function(){try{let d=JSON.parse(r.result);if(!d.loans)throw 0;if(!confirm('Restore korle ekhon kar data bodle jabe. Pakka?'))return;data=d;save();alert('Backup restore hoye gelo ✅');}catch(e){alert('Ei file ta thik backup file na');}};
+r.readAsText(f);ev.target.value='';
+}
+function daysBetween(d1,d2){let a=new Date(d1+'T00:00:00'),b=new Date(d2+'T00:00:00');return Math.max(0,Math.floor((b-a)/86400000));}
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function calcLoan(l){
+let end=l.status=='closed'?(l.closedDate||l.date):todayStr();
+let days=daysBetween(l.date,end);
+let m=Math.floor(days/30),d=days%30;
+let interest=l.principal*(l.rate/100)*(m+d/30);
+let paid=0;l.pays.forEach(function(p){paid+=p.amt;});
+let due=l.principal+interest-paid;
+return {days:days,months:m,remDays:d,interest:interest,paid:paid,due:due};
+}
+function durTxt(c){let s='';if(c.months>0)s+=c.months+' mas ';s+=c.remDays+' din';return s;}
+function addCust(){
+let n=document.getElementById('custName').value.trim();
+if(!n)return alert('Customer er naam dao');
+data.custs.push({name:n,phone:document.getElementById('custPhone').value.trim()});
+document.getElementById('custName').value='';document.getElementById('custPhone').value='';save();
+alert('Customer add hoye gelo ✅');
+}
+function addLoan(){
+let ci=document.getElementById('custSel').value;
+let p=parseFloat(document.getElementById('principal').value);
+let r=parseFloat(document.getElementById('rate').value);
+let dt=document.getElementById('loanDate').value;
+if(ci===''||!p||!r||!dt)return alert('Customer, Taka, Sud % ar Date - sob dao');
+data.loans.unshift({cust:+ci,item:document.getElementById('itemDesc').value,weight:document.getElementById('weight').value,principal:p,rate:r,date:dt,status:'open',pays:[],closedDate:''});
+document.getElementById('itemDesc').value='';document.getElementById('weight').value='';document.getElementById('principal').value='';document.getElementById('rate').value='';
+save();alert('Loan save hoye gelo ✅');
+}
+function addPay(i){
+let a=parseFloat(prompt('Koto taka dilo? ₹'));
+if(!a||a<=0)return;
+let dt=prompt('Kon date e dilo? (YYYY-MM-DD)',todayStr());
+if(!dt)return;
+data.loans[i].pays.push({amt:a,date:dt});
+save();
+}
+function releaseLoan(i){
+let l=data.loans[i],c=calcLoan(l);
+if(!confirm(l.custName||''+'\nTotal baki: '+fmt(Math.max(0,c.due))+'\nSob taka peye gecho? Sona ferot debo?'))return;
+l.status='closed';l.closedDate=todayStr();save();
+alert('Sona ferot hoye gelo ✅ Hisab bondho.');
+}
+function delLoan(i){if(!confirm('Ei loan er sob hisab muche jabe, pakka?'))return;data.loans.splice(i,1);save();}
+function receipt(i){
+let l=data.loans[i],c=calcLoan(l);
+let cust=data.custs[l.cust];
+let txt='🏦 GOLD LOAN RECEIPT\n'+(cust?cust.name:'')+(cust&&cust.phone?' - '+cust.phone:'')+'\n'
++'Joma: '+(l.item||'')+(l.weight?' ('+l.weight+')':'')+'\n'
++'Loan Date: '+l.date+'\nAsol Taka: '+fmt(l.principal)+'\nSud: '+l.rate+'% mase\n'
++'Somoy: '+durTxt(c)+' ('+c.days+' din)\nSud Hoyeche: '+fmt(c.interest)+'\nDiyeche: '+fmt(c.paid)+'\n'
++'Baki: '+fmt(Math.max(0,c.due))+(l.status=='closed'?'\n✅ SONA FEROT HOYE GECHE':'');
+window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+}
+function setFilter(f){filter=f;render();}
+function render(){
+let sel=document.getElementById('custSel');sel.innerHTML='';
+data.custs.forEach(function(c,i){sel.innerHTML+='<option value="'+i+'">'+c.name+(c.phone?' - '+c.phone:'')+'</option>';});
+let q=(document.getElementById('search').value||'').toLowerCase();
+let tp=0,ti=0,td=0,act=0,clo=0,html='';
+data.loans.forEach(function(l,i){
+let cust=data.custs[l.cust];
+let nm=cust?cust.name:'(Customer muche geche)';
+if(q&&nm.toLowerCase().indexOf(q)==-1)return;
+if(filter=='open'&&l.status!='open')return;
+if(filter=='closed'&&l.status!='closed')return;
+let c=calcLoan(l);
+if(l.status=='open'){tp+=l.principal;ti+=c.interest;td+=Math.max(0,c.due);act++;}
+else clo++;
+let paysHtml='';
+l.pays.forEach(function(p){paysHtml+='<div style="font-size:12px;color:#1e8449">💰 '+p.date+' - '+fmt(p.amt)+' diyeche</div>';});
+html+='<div class="loanBox"><div style="display:flex;justify-content:space-between"><b>'+nm+'</b><span class="badge '+(l.status=='open'?'open':'closed')+'">'+(l.status=='open'?'🟢 Chalu':'✅ Ferot')+'</span></div>'
++'<div class="grey" style="font-size:13px">'+(l.item||'')+(l.weight?' | Ojon: '+l.weight:'')+'</div>'
++'<div style="font-size:13px">📅 '+l.date+' | Asol: <b>'+fmt(l.principal)+'</b> | Sud: <b>'+l.rate+'% mase</b></div>'
++'<div style="font-size:13px">⏱️ '+durTxt(c)+' ('+c.days+' din) | Sud hoyeche: <b style="color:#e67e22">'+fmt(c.interest)+'</b></div>'
++'<div style="font-size:13px">Diyeche: <span class="green">'+fmt(c.paid)+'</span> | <b>Baki: <span class="red">'+fmt(Math.max(0,c.due))+'</span></b></div>'
++paysHtml
++'<div class="row" style="margin-top:6px">'+(l.status=='open'?'<button class="mini pay" onclick="addPay('+i+')">💰 Taka Dilo</button><button class="mini rel" onclick="releaseLoan('+i+')">🔓 Sona Ferot</button>':'')+'<button class="mini" style="background:#25D366" onclick="receipt('+i+')">📲 Receipt</button><button class="mini del" onclick="delLoan('+i+')">🗑️</button></div></div>';
+});
+document.getElementById('loanList').innerHTML=html||'Kono loan nei.';
+document.getElementById('tPrin').innerText=fmt(tp);
+document.getElementById('tInt').innerText=fmt(ti);
+document.getElementById('tDue').innerText=fmt(td);
+document.getElementById('tActive').innerText=act;
+document.getElementById('tClosed').innerText=clo;
+}
+(function(){document.getElementById('loanDate').value=todayStr();})();
+document.getElementById('cloudURL').value=cloudURL;
+document.getElementById('cloudKey').value=cloudKey;
+if(cloudURL&&cloudKey){cloudStatus('☁️ Cloud connect kora ache');loadFromCloud(false);}
+render();
+</script>
+</body>
+</html>
