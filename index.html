@@ -136,6 +136,9 @@ return n+' लाल = '+t+' तोला';
 function loanItems(l){if(l.items&&l.items.length)return l.items;if(l.item)return [{item:l.item,pcs:l.pcs,weight:l.weight}];return [];}
 function itemsHtml(l){return loanItems(l).map(function(x){return '<div class="grey" style="font-size:13px">• '+x.item+(x.pcs?' - '+x.pcs+' पिस':'')+' | तौल: '+weightTxt(x.weight)+'</div>';}).join('');}
 function itemsTxtNep(l){return loanItems(l).map(function(x){return '- '+x.item+(x.pcs?' - '+toNepDigits(x.pcs)+' पिस':'')+' ('+toNepDigits(weightTxt(x.weight))+')';}).join('\n');}
+function totalPrin(l){let t=l.principal||0;(l.topups||[]).forEach(function(x){t+=x.amt;});return t;}
+function topupsHtml(l){return (l.topups||[]).map(function(t){return '<div style="font-size:12px;color:#2c3e50">➕ Extra: '+fmt(t.amt)+' ('+(toBS(t.date)||t.date)+')</div>';}).join('');}
+function topupsTxtNep(l){return (l.topups||[]).map(function(t){return '➕ Extra: '+toNepDigits(fmt(t.amt))+' ('+(toBS(t.date)||t.date)+')';}).join('\n');}
 function custSuggest(){
 let q=(document.getElementById('custSearch').value||'').toLowerCase().trim();
 let box=document.getElementById('custSug');
@@ -209,7 +212,7 @@ cloudStatus('☁️ Cloud बाट डाटा आयो ✅');if(manual)alert
 }
 function fmt(n){return 'रू '+(Math.round(n*100)/100).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});}
 function makeToken(){let s='ABCDEFGHJKMNPQRSTUVWXYZ23456789',t='';for(let i=0;i<6;i++)t+=s[Math.floor(Math.random()*s.length)];return t;}
-function ensureCodes(){let ch=false;data.loans.forEach(function(l){if(!l.code){l.code='B-'+(1000+Math.floor(Math.random()*9000));ch=true;}if(!l.token){l.token=makeToken();ch=true;}if(!l.pays){l.pays=[];ch=true;}});if(ch){localStorage.setItem('goldLoan',JSON.stringify(data));cloudSave(false);}}
+function ensureCodes(){let ch=false;data.loans.forEach(function(l){if(!l.code){l.code='B-'+(1000+Math.floor(Math.random()*9000));ch=true;}if(!l.token){l.token=makeToken();ch=true;}if(!l.pays){l.pays=[];ch=true;}if(!l.topups){l.topups=[];ch=true;}});if(ch){localStorage.setItem('goldLoan',JSON.stringify(data));cloudSave(false);}}
 function save(){localStorage.setItem('goldLoan',JSON.stringify(data));localStorage.setItem('goldLoanTime',Date.now());render();cloudSave(false);}
 function exportData(){
 let blob=new Blob([JSON.stringify(data)],{type:'application/json'});
@@ -229,9 +232,15 @@ let end=l.status=='closed'?(l.closedDate||l.date):todayStr();
 let days=daysBetween(l.date,end);
 let m=Math.floor(days/30),d=days%30;
 let interest=l.principal*(l.rate/100)*(m+d/30);
+(l.topups||[]).forEach(function(t){
+let td=daysBetween(t.date,end);
+let tm=Math.floor(td/30),trd=td%30;
+interest+=t.amt*(l.rate/100)*(tm+trd/30);
+});
 let paid=0;(l.pays||[]).forEach(function(p){paid+=p.amt;});
-let due=l.principal+interest-paid;
-return {days:days,months:m,remDays:d,interest:interest,paid:paid,due:due};
+let tp=totalPrin(l);
+let due=tp+interest-paid;
+return {days:days,months:m,remDays:d,interest:interest,paid:paid,due:due,totalPrin:tp};
 }
 function durTxt(c){if(c.months==0&&c.remDays==0)return 'आजै';let s='';if(c.months>0)s+=c.months+' महिना ';s+=c.remDays+' दिन';return s;}
 function addCust(){
@@ -250,10 +259,35 @@ let dt=document.getElementById('loanDate').value;
 if(ci<0||!p||!r||!dt)return alert('ग्राहकको नाम तलको लिस्टबाट छान्नुहोस्, पैसा, ब्याज % र मिति - सबै दिनुहोस्');
 let items=getItems();
 if(!items.length)return alert('कम्तिमा 1 टा सामान र तौल दिनुहोस्');
-data.loans.unshift({cust:+ci,code:'B-'+(1000+Math.floor(Math.random()*9000)),token:makeToken(),items:items,principal:p,rate:r,date:dt,status:'open',pays:[],closedDate:''});
+data.loans.unshift({cust:+ci,code:'B-'+(1000+Math.floor(Math.random()*9000)),token:makeToken(),items:items,principal:p,rate:r,date:dt,status:'open',pays:[],topups:[],closedDate:''});
 selCust=-1;document.getElementById('custSearch').value='';document.getElementById('custSug').style.display='none';
 document.getElementById('itemRows').innerHTML=itemRowHtml();document.getElementById('totalLaal').innerText='';document.getElementById('principal').value='';document.getElementById('rate').value='';
 save();alert('ऋण सेभ भयो ✅');
+}
+function editLoan(i){
+let l=data.loans[i];
+if(l.status!='open')return alert('यो ऋण बन्द भइसक्यो - Edit गर्न सकिँदैन');
+let extra=parseFloat(prompt('कति Extra पैसा दियौ? (सुधु Item add गरे 0 लेख्नुहोस्)',0));
+if(isNaN(extra))return;
+let newItems=[];
+while(true){
+let it=prompt('Item को नाम लेख्नुहोस् (Necklace / Chura / Aunthi...)\nItem नथप्ने भए Cancel थिच्नुहोस्');
+if(!it)break;
+let pcs=prompt(it+' - कति पिस?','1');
+let wt=prompt(it+' - तौल? लालमा लेख्नुहोस्');
+if(!wt){alert('तौल नदिए Item add हुँदैन');continue;}
+newItems.push({item:it,pcs:pcs,weight:wt});
+if(!confirm('अर्को Item add गर्ने?'))break;
+}
+if(extra<=0&&!newItems.length)return alert('केही add भएन');
+let dt=prompt('कुन मितिमा दियौ? (YYYY-MM-DD)',todayStr());
+if(!dt)return;
+if(!l.topups)l.topups=[];
+if(extra>0)l.topups.push({amt:extra,date:dt,items:newItems});
+if(!l.items)l.items=loanItems(l);
+newItems.forEach(function(x){l.items.push(x);});
+save();
+alert('Add भयो ✅');
 }
 function addPay(i){
 let a=parseFloat(prompt('कति पैसा दियो? रू'));
@@ -283,14 +317,14 @@ let html='<div style="border:2px solid #B8860B;border-radius:10px;padding:14px;t
 +'<tr><td>ग्राहक / Customer:</td><td><b>'+nm+'</b></td></tr>'
 +'<tr><td>फोन / Phone:</td><td><b>'+(ph?toNepDigits(ph):'-')+'</b></td></tr>'
 +'<tr><td>सामान / Items:</td><td><b>'+loanItems(l).map(function(x){return x.item+(x.pcs?' - '+toNepDigits(x.pcs)+' पिस':'')+' ('+toNepDigits(weightTxt(x.weight))+')';}).join('<br>')+'</b></td></tr>'
-+'<tr><td>ऋण रकम / Loan:</td><td><b>'+toNepDigits(fmt(l.principal))+'</b></td></tr>'
++'<tr><td>ऋण रकम / Loan:</td><td><b>'+toNepDigits(fmt(c.totalPrin))+'</b></td></tr>'
 +'<tr><td>ब्याज / Interest:</td><td><b>'+toNepDigits(l.rate)+'% महिना</b></td></tr></table><hr>'
 +'<p style="font-size:12px;text-align:left">माथिको सामान मैले बन्धकीमा राखेको हो। पैसा र ब्याज तिरेपछि सामान फिर्ता पाउनेछु।<br>Above item is kept as mortgage. Item will be returned after full payment with interest.</p>'
 +'<p style="font-size:12px;color:#c0392b;text-align:left">⚠️ सुन फिर्ता लिँदा यो कोड मिलाएर हेर्नुहोस्।</p>'
 +'<div style="display:flex;justify-content:space-between;margin-top:26px;font-size:13px"><span>ग्राहकको हस्ताक्षर<br>Customer Sign</span><span>पसलको हस्ताक्षर<br>Shop Sign</span></div></div>';
 document.getElementById('slipArea').innerHTML=html;
 document.getElementById('slipCard').style.display='block';
-lastSlip='🏦 बन्धकी रसिद - RECEIVE SLIP\nमिति: '+(toBS(l.date)||l.date)+'\nकोड / Code: '+(l.code||'-')+'\nग्राहक: '+nm+(ph?' - '+toNepDigits(ph):'')+'\nसामान:\n'+itemsTxtNep(l)+'\nऋण रकम: '+toNepDigits(fmt(l.principal))+'\nब्याज: '+toNepDigits(l.rate)+'% महिना\n\nमाथिको सामान बन्धकीमा राखेको हो। सुन फिर्ता लिँदा यो कोड मिलाउनुहोस्।';
+lastSlip='🏦 बन्धकी रसिद - RECEIVE SLIP\nमिति: '+(toBS(l.date)||l.date)+'\nकोड / Code: '+(l.code||'-')+'\nग्राहक: '+nm+(ph?' - '+toNepDigits(ph):'')+'\nसामान:\n'+itemsTxtNep(l)+'\nऋण रकम: '+toNepDigits(fmt(c.totalPrin))+'\nब्याज: '+toNepDigits(l.rate)+'% महिना\n\nमाथिको सामान बन्धकीमा राखेको हो। सुन फिर्ता लिँदा यो कोड मिलाउनुहोस्।';
 lastSlip=toNepDigits(lastSlip);
 document.getElementById('slipCard').scrollIntoView();
 }
@@ -301,9 +335,10 @@ window.open('https://wa.me/?text='+encodeURIComponent(lastSlip),'_blank');
 function receiptTxt(i){
 let l=data.loans[i],c=calcLoan(l);
 let cust=data.custs[l.cust];
+let tp=topupsTxtNep(l);
 let txt='🏦 बन्धकी रसिद\nकोड / Code: '+(l.code||'-')+'\n'+(cust?cust.name:'')+(cust&&cust.phone?' - '+toNepDigits(cust.phone):'')+'\n'
 +'धितो:\n'+itemsTxtNep(l)+'\n'
-+'ऋण मिति: '+(toBS(l.date)||l.date)+'\nसाँवा पैसा: '+toNepDigits(fmt(l.principal))+'\nब्याज: '+toNepDigits(l.rate)+'% महिना\n'
++'ऋण मिति: '+(toBS(l.date)||l.date)+'\nसाँवा पैसा: '+toNepDigits(fmt(c.totalPrin))+'\n'+(tp?tp+'\n':'')+'ब्याज: '+toNepDigits(l.rate)+'% महिना\n'
 +'समय: '+toNepDigits(durTxt(c))+' ('+toNepDigits(c.days)+' दिन)\nब्याज भएको: '+toNepDigits(fmt(c.interest))+'\nतिरेको: '+toNepDigits(fmt(c.paid))+'\n'
 +'बाँकी: '+toNepDigits(fmt(Math.max(0,c.due)))+(l.status=='closed'?'\n✅ सुन फिर्ता भइसक्यो':'');
 return txt;
@@ -330,12 +365,14 @@ d.loans.forEach(function(x){if((x.code+'-'+x.token)===c)l=x;});
 if(!l){document.getElementById('custLoan').innerHTML='❌ यो कोडको ऋण भेटिएन।<br>Code: '+c;return;}
 let cust=(d.custs||[])[l.cust];
 let cc=calcLoan(l);
+let tpHtml=(l.topups||[]).map(function(t){return '➕ Extra: '+toNepDigits(fmt(t.amt))+' ('+(toBS(t.date)||t.date)+')';}).join('<br>');
 let html='<hr><div style="text-align:left">'
 +'<div>🧾 Code: <b>'+l.code+'</b></div>'
 +'<div>ग्राहक: <b>'+(cust?cust.name:'')+'</b></div>'
 +'<div>सामान:<br><b>'+loanItems(l).map(function(x){return '• '+x.item+(x.pcs?' - '+toNepDigits(x.pcs)+' पिस':'')+' ('+toNepDigits(weightTxt(x.weight))+')';}).join('<br>')+'</b></div>'
 +'<div>ऋण मिति: <b>'+(toBS(l.date)||l.date)+'</b></div>'
-+'<div>साँवा: <b>'+toNepDigits(fmt(l.principal))+'</b></div>'
++'<div>साँवा: <b>'+toNepDigits(fmt(cc.totalPrin))+'</b></div>'
++(tpHtml?'<div>'+tpHtml+'</div>':'')
 +'<div>ब्याज: <b>'+toNepDigits(l.rate)+'% महिना</b></div>'
 +'<div>समय: <b>'+toNepDigits(durTxt(cc))+'</b></div>'
 +'<div>ब्याज भएको: <b style="color:#e67e22">'+toNepDigits(fmt(cc.interest))+'</b></div>'
@@ -358,18 +395,19 @@ if(q&&nm.toLowerCase().indexOf(q)==-1)return;
 if(filter=='open'&&l.status!='open')return;
 if(filter=='closed'&&l.status!='closed')return;
 let c=calcLoan(l);
-if(l.status=='open'){tp+=l.principal;ti+=c.interest;td+=Math.max(0,c.due);act++;}
+if(l.status=='open'){tp+=c.totalPrin;ti+=c.interest;td+=Math.max(0,c.due);act++;}
 else clo++;
 let paysHtml='';
 (l.pays||[]).forEach(function(p){paysHtml+='<div style="font-size:12px;color:#1e8449">💰 '+(toBS(p.date)||p.date)+' - '+fmt(p.amt)+' तिर्यो</div>';});
 html+='<div class="loanBox"><div style="display:flex;justify-content:space-between"><b>'+nm+'</b><span class="badge '+(l.status=='open'?'open':'closed')+'">'+(l.status=='open'?'🟢 चालु':'✅ फिर्ता')+'</span></div>'
 +'<div style="font-size:13px">🧾 Code: <b style="color:#B8860B">'+(l.code||'-')+'</b></div>'
 +itemsHtml(l)
-+'<div style="font-size:13px">📅 '+(toBS(l.date)||l.date)+' | साँवा: <b>'+fmt(l.principal)+'</b> | ब्याज: <b>'+l.rate+'% महिना</b></div>'
++topupsHtml(l)
++'<div style="font-size:13px">📅 '+(toBS(l.date)||l.date)+' | साँवा: <b>'+fmt(c.totalPrin)+'</b> | ब्याज: <b>'+l.rate+'% महिना</b></div>'
 +'<div style="font-size:13px">⏱️ '+durTxt(c)+' ('+c.days+' दिन) | ब्याज भएको: <b style="color:#e67e22">'+fmt(c.interest)+'</b></div>'
 +'<div style="font-size:13px">तिरेको: <span class="green">'+fmt(c.paid)+'</span> | <b>बाँकी: <span class="red">'+fmt(Math.max(0,c.due))+'</span></b></div>'
 +paysHtml
-+'<div class="row" style="margin-top:6px">'+(l.status=='open'?'<button class="mini pay" onclick="addPay('+i+')">💰 पैसा तिर्यो</button><button class="mini rel" onclick="releaseLoan('+i+')">🔓 सुन फिर्ता</button>':'')+'<button class="mini" style="background:#6c5b2e" onclick="showSlip('+i+')">🧾 Receive Slip</button><button class="mini" style="background:#8e44ad" onclick="custLink('+i+')">🔗 Customer Link</button><button class="mini del" onclick="delLoan('+i+')">🗑️</button></div></div>';
++'<div class="row" style="margin-top:6px">'+(l.status=='open'?'<button class="mini pay" onclick="addPay('+i+')">💰 पैसा तिर्यो</button><button class="mini rel" onclick="releaseLoan('+i+')">🔓 सुन फिर्ता</button><button class="mini" style="background:#e67e22" onclick="editLoan('+i+')">➕ Aru Item + Taka</button>':'')+'<button class="mini" style="background:#6c5b2e" onclick="showSlip('+i+')">🧾 Receive Slip</button><button class="mini" style="background:#8e44ad" onclick="custLink('+i+')">🔗 Customer Link</button><button class="mini del" onclick="delLoan('+i+')">🗑️</button></div></div>';
 });
 document.getElementById('loanList').innerHTML=html||'कुनै ऋण छैन।';
 document.getElementById('tPrin').innerText=fmt(tp);
