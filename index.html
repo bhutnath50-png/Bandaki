@@ -209,7 +209,7 @@ cloudStatus('☁️ Cloud बाट डाटा आयो ✅');if(manual)alert
 }
 function fmt(n){return 'रू '+(Math.round(n*100)/100).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});}
 function makeToken(){let s='ABCDEFGHJKMNPQRSTUVWXYZ23456789',t='';for(let i=0;i<6;i++)t+=s[Math.floor(Math.random()*s.length)];return t;}
-function ensureCodes(){let ch=false;data.loans.forEach(function(l){if(!l.code){l.code='B-'+(1000+Math.floor(Math.random()*9000));ch=true;}if(!l.token){l.token=makeToken();ch=true;}});if(ch){localStorage.setItem('goldLoan',JSON.stringify(data));cloudSave(false);}}
+function ensureCodes(){let ch=false;data.loans.forEach(function(l){if(!l.code){l.code='B-'+(1000+Math.floor(Math.random()*9000));ch=true;}if(!l.token){l.token=makeToken();ch=true;}if(!l.pays){l.pays=[];ch=true;}});if(ch){localStorage.setItem('goldLoan',JSON.stringify(data));cloudSave(false);}}
 function save(){localStorage.setItem('goldLoan',JSON.stringify(data));localStorage.setItem('goldLoanTime',Date.now());render();cloudSave(false);}
 function exportData(){
 let blob=new Blob([JSON.stringify(data)],{type:'application/json'});
@@ -229,7 +229,7 @@ let end=l.status=='closed'?(l.closedDate||l.date):todayStr();
 let days=daysBetween(l.date,end);
 let m=Math.floor(days/30),d=days%30;
 let interest=l.principal*(l.rate/100)*(m+d/30);
-let paid=0;l.pays.forEach(function(p){paid+=p.amt;});
+let paid=0;(l.pays||[]).forEach(function(p){paid+=p.amt;});
 let due=l.principal+interest-paid;
 return {days:days,months:m,remDays:d,interest:interest,paid:paid,due:due};
 }
@@ -260,6 +260,7 @@ let a=parseFloat(prompt('कति पैसा दियो? रू'));
 if(!a||a<=0)return;
 let dt=prompt('कुन मितिमा दियो? (YYYY-MM-DD)',todayStr());
 if(!dt)return;
+if(!data.loans[i].pays)data.loans[i].pays=[];
 data.loans[i].pays.push({amt:a,date:dt});
 save();
 }
@@ -327,7 +328,7 @@ if(!res||!res.data||!res.data.loans)throw 0;
 let d=res.data;let l=null;
 d.loans.forEach(function(x){if((x.code+'-'+x.token)===c)l=x;});
 if(!l){document.getElementById('custLoan').innerHTML='❌ यो कोडको ऋण भेटिएन।<br>Code: '+c;return;}
-let cust=d.custs[l.cust];
+let cust=(d.custs||[])[l.cust];
 let cc=calcLoan(l);
 let html='<hr><div style="text-align:left">'
 +'<div>🧾 Code: <b>'+l.code+'</b></div>'
@@ -360,7 +361,7 @@ let c=calcLoan(l);
 if(l.status=='open'){tp+=l.principal;ti+=c.interest;td+=Math.max(0,c.due);act++;}
 else clo++;
 let paysHtml='';
-l.pays.forEach(function(p){paysHtml+='<div style="font-size:12px;color:#1e8449">💰 '+(toBS(p.date)||p.date)+' - '+fmt(p.amt)+' तिर्यो</div>';});
+(l.pays||[]).forEach(function(p){paysHtml+='<div style="font-size:12px;color:#1e8449">💰 '+(toBS(p.date)||p.date)+' - '+fmt(p.amt)+' तिर्यो</div>';});
 html+='<div class="loanBox"><div style="display:flex;justify-content:space-between"><b>'+nm+'</b><span class="badge '+(l.status=='open'?'open':'closed')+'">'+(l.status=='open'?'🟢 चालु':'✅ फिर्ता')+'</span></div>'
 +'<div style="font-size:13px">🧾 Code: <b style="color:#B8860B">'+(l.code||'-')+'</b></div>'
 +itemsHtml(l)
