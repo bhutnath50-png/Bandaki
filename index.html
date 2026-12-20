@@ -198,6 +198,7 @@ cloudStatus('☁️ Cloud बाट डाटा आयो ✅');if(manual)alert
 }).catch(function(e){cloudStatus('⚠️ Cloud बाट ल्याउन सकिएन');});
 }
 function fmt(n){return 'रू '+(Math.round(n*100)/100).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});}
+function ensureCodes(){let ch=false;data.loans.forEach(function(l){if(!l.code){l.code='B-'+(1000+Math.floor(Math.random()*9000));ch=true;}});if(ch){localStorage.setItem('goldLoan',JSON.stringify(data));cloudSave(false);}}
 function save(){localStorage.setItem('goldLoan',JSON.stringify(data));localStorage.setItem('goldLoanTime',Date.now());render();cloudSave(false);}
 function exportData(){
 let blob=new Blob([JSON.stringify(data)],{type:'application/json'});
@@ -242,7 +243,7 @@ if(ci===''||!p||!r||!dt)return alert('ग्राहक, पैसा, ब्�
 let it=document.getElementById('itemSel').value;
 if(it=='Aru')it=document.getElementById('itemOther').value.trim()||'Aru';
 let pcs=document.getElementById('itemPcs').value;
-data.loans.unshift({cust:+ci,item:it,pcs:pcs,weight:document.getElementById('weight').value,principal:p,rate:r,date:dt,status:'open',pays:[],closedDate:''});
+data.loans.unshift({cust:+ci,code:'B-'+(1000+Math.floor(Math.random()*9000)),item:it,pcs:pcs,weight:document.getElementById('weight').value,principal:p,rate:r,date:dt,status:'open',pays:[],closedDate:''});
 document.getElementById('itemPcs').value='';document.getElementById('itemOther').value='';document.getElementById('weight').value='';document.getElementById('tolaLine').innerText='';document.getElementById('principal').value='';document.getElementById('rate').value='';
 save();alert('ऋण सेभ भयो ✅');
 }
@@ -269,6 +270,7 @@ let nm=cust?cust.name:'';let ph=cust&&cust.phone?cust.phone:'';
 let html='<div style="border:2px solid #B8860B;border-radius:10px;padding:14px;text-align:center"><h2 style="margin:0;color:#B8860B">🏦 बन्धकी रसिद - RECEIVE SLIP</h2>'
 +'<p style="font-size:13px;margin:4px 0">सुन धितो राखेको रसिद</p><hr>'
 +'<table style="width:100%;font-size:14px;text-align:left"><tr><td>मिति / Date:</td><td><b>'+(toBS(l.date)||l.date)+'</b></td></tr>'
++'<tr><td>कोड / Code:</td><td><b style="font-size:18px;color:#B8860B">'+(l.code||'-')+'</b></td></tr>'
 +'<tr><td>ग्राहक / Customer:</td><td><b>'+nm+'</b></td></tr>'
 +'<tr><td>फोन / Phone:</td><td><b>'+(ph?toNepDigits(ph):'-')+'</b></td></tr>'
 +'<tr><td>सामान / Item:</td><td><b>'+(l.item||'')+(l.pcs?' - '+toNepDigits(l.pcs)+' पिस':'')+'</b></td></tr>'
@@ -276,10 +278,11 @@ let html='<div style="border:2px solid #B8860B;border-radius:10px;padding:14px;t
 +'<tr><td>ऋण रकम / Loan:</td><td><b>'+toNepDigits(fmt(l.principal))+'</b></td></tr>'
 +'<tr><td>ब्याज / Interest:</td><td><b>'+toNepDigits(l.rate)+'% महिना</b></td></tr></table><hr>'
 +'<p style="font-size:12px;text-align:left">माथिको सामान मैले बन्धकीमा राखेको हो। पैसा र ब्याज तिरेपछि सामान फिर्ता पाउनेछु।<br>Above item is kept as mortgage. Item will be returned after full payment with interest.</p>'
++'<p style="font-size:12px;color:#c0392b;text-align:left">⚠️ सुन फिर्ता लिँदा यो कोड मिलाएर हेर्नुहोस्।</p>'
 +'<div style="display:flex;justify-content:space-between;margin-top:26px;font-size:13px"><span>ग्राहकको हस्ताक्षर<br>Customer Sign</span><span>पसलको हस्ताक्षर<br>Shop Sign</span></div></div>';
 document.getElementById('slipArea').innerHTML=html;
 document.getElementById('slipCard').style.display='block';
-lastSlip='🏦 बन्धकी रसिद - RECEIVE SLIP\nमिति: '+(toBS(l.date)||l.date)+'\nग्राहक: '+nm+(ph?' - '+toNepDigits(ph):'')+'\nसामान: '+(l.item||'')+(l.pcs?' - '+toNepDigits(l.pcs)+' पिस':'')+'\nतौल: '+toNepDigits(weightTxt(l.weight))+'\nऋण रकम: '+toNepDigits(fmt(l.principal))+'\nब्याज: '+toNepDigits(l.rate)+'% महिना\n\nमाथिको सामान बन्धकीमा राखेको हो।';
+lastSlip='🏦 बन्धकी रसिद - RECEIVE SLIP\nमिति: '+(toBS(l.date)||l.date)+'\nकोड / Code: '+(l.code||'-')+'\nग्राहक: '+nm+(ph?' - '+toNepDigits(ph):'')+'\nसामान: '+(l.item||'')+(l.pcs?' - '+toNepDigits(l.pcs)+' पिस':'')+'\nतौल: '+toNepDigits(weightTxt(l.weight))+'\nऋण रकम: '+toNepDigits(fmt(l.principal))+'\nब्याज: '+toNepDigits(l.rate)+'% महिना\n\nमाथिको सामान बन्धकीमा राखेको हो। सुन फिर्ता लिँदा यो कोड मिलाउनुहोस्।';
 lastSlip=toNepDigits(lastSlip);
 document.getElementById('slipCard').scrollIntoView();
 }
@@ -290,7 +293,7 @@ window.open('https://wa.me/?text='+encodeURIComponent(lastSlip),'_blank');
 function receipt(i){
 let l=data.loans[i],c=calcLoan(l);
 let cust=data.custs[l.cust];
-let txt='🏦 बन्धकी रसिद\n'+(cust?cust.name:'')+(cust&&cust.phone?' - '+toNepDigits(cust.phone):'')+'\n'
+let txt='🏦 बन्धकी रसिद\nकोड / Code: '+(l.code||'-')+'\n'+(cust?cust.name:'')+(cust&&cust.phone?' - '+toNepDigits(cust.phone):'')+'\n'
 +'धितो: '+(l.item||'')+(l.pcs?' - '+toNepDigits(l.pcs)+' पिस':'')+' ('+toNepDigits(weightTxt(l.weight))+')\n'
 +'ऋण मिति: '+(toBS(l.date)||l.date)+'\nसाँवा पैसा: '+toNepDigits(fmt(l.principal))+'\nब्याज: '+toNepDigits(l.rate)+'% महिना\n'
 +'समय: '+toNepDigits(durTxt(c))+' ('+toNepDigits(c.days)+' दिन)\nब्याज भएको: '+toNepDigits(fmt(c.interest))+'\nतिरेको: '+toNepDigits(fmt(c.paid))+'\n'
@@ -299,6 +302,7 @@ window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
 }
 function setFilter(f){filter=f;render();}
 function render(){
+ensureCodes();
 let sel=document.getElementById('custSel');sel.innerHTML='';
 data.custs.forEach(function(c,i){sel.innerHTML+='<option value="'+i+'">'+c.name+(c.phone?' - '+c.phone:'')+'</option>';});
 let q=(document.getElementById('search').value||'').toLowerCase();
@@ -315,6 +319,7 @@ else clo++;
 let paysHtml='';
 l.pays.forEach(function(p){paysHtml+='<div style="font-size:12px;color:#1e8449">💰 '+(toBS(p.date)||p.date)+' - '+fmt(p.amt)+' तिर्यो</div>';});
 html+='<div class="loanBox"><div style="display:flex;justify-content:space-between"><b>'+nm+'</b><span class="badge '+(l.status=='open'?'open':'closed')+'">'+(l.status=='open'?'🟢 चालु':'✅ फिर्ता')+'</span></div>'
++'<div style="font-size:13px">🧾 Code: <b style="color:#B8860B">'+(l.code||'-')+'</b></div>'
 +'<div class="grey" style="font-size:13px">'+(l.item||'')+(l.pcs?' - '+l.pcs+' पिस':'')+' | तौल: '+weightTxt(l.weight)+'</div>'
 +'<div style="font-size:13px">📅 '+(toBS(l.date)||l.date)+' | साँवा: <b>'+fmt(l.principal)+'</b> | ब्याज: <b>'+l.rate+'% महिना</b></div>'
 +'<div style="font-size:13px">⏱️ '+durTxt(c)+' ('+c.days+' दिन) | ब्याज भएको: <b style="color:#e67e22">'+fmt(c.interest)+'</b></div>'
