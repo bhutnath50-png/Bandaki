@@ -169,7 +169,7 @@ document.getElementById('custSearch').value=c.name+(c.phone?' - '+c.phone:'');
 document.getElementById('custSug').style.display='none';
 }
 var ITEM_OPTS='<option value="Necklace">Necklace</option><option value="Ranihaar">Ranihaar</option><option value="Chura">Chura</option><option value="Aunthi">Aunthi</option><option value="Bracelet">Bracelet</option><option value="Chain">Chain</option><option value="Jhumka">Jhumka</option><option value="Tikka">Tikka</option><option value="Mangalsutra">Mangalsutra</option><option value="Tilhri">Tilhri</option><option value="Jantar">Jantar</option><option value="Aru">Aru (Other)</option>';
-var PCS_OPTS='<option value="">कति पिस / थान?</option><option value="1">1 पिस</option><option value="2">2 पिस</option><option value="3">3 पिस</option><option value="4">4 पिस</option><option value="5">5 पिस</option>';
+var PCS_OPTS='<option value="1">1 पिस</option><option value="2">2 पिस</option><option value="3">3 पिस</option><option value="4">4 पिस</option><option value="5">5 पिस</option>';
 function itemRowHtml(){return '<div class="itemRow" style="border:1px dashed #ddd;border-radius:8px;padding:8px;margin:6px 0">'
 +'<div class="row"><select class="itSel" onchange="onRowItemChange(this)">'+ITEM_OPTS+'</select><select class="itPcs">'+PCS_OPTS+'</select></div>'
 +'<input class="itOther" placeholder="सामानको नाम लेख्नुहोस्" style="display:none">'
@@ -287,31 +287,6 @@ data.loans.unshift({cust:+ci,code:'B-'+(1000+Math.floor(Math.random()*9000)),tok
 selCust=-1;document.getElementById('custSearch').value='';document.getElementById('custSug').style.display='none';
 document.getElementById('itemRows').innerHTML=itemRowHtml();document.getElementById('totalLaal').innerText='';document.getElementById('principal').value='';document.getElementById('rate').value='';
 save();alert('ऋण सेभ भयो ✅');
-}
-function editLoan(i){
-let l=data.loans[i];
-if(l.status!='open')return alert('यो ऋण बन्द भइसक्यो - Edit गर्न सकिँदैन');
-let extra=parseFloat(prompt('कति Extra पैसा दियौ? (सुधु Item add गरे 0 लेख्नुहोस्)',0));
-if(isNaN(extra))return;
-let newItems=[];
-while(true){
-let it=prompt('Item को नाम लेख्नुहोस् (Necklace / Chura / Aunthi...)\nItem नथप्ने भए Cancel थिच्नुहोस्');
-if(!it)break;
-let pcs=prompt(it+' - कति पिस?','1');
-let wt=prompt(it+' - तौल? लालमा लेख्नुहोस्');
-if(!wt){alert('तौल नदिए Item add हुँदैन');continue;}
-newItems.push({item:it,pcs:pcs,weight:wt});
-if(!confirm('अर्को Item add गर्ने?'))break;
-}
-if(extra<=0&&!newItems.length)return alert('केही add भएन');
-let dt=prompt('कुन मितिमा दियौ? (YYYY-MM-DD)',todayStr());
-if(!dt)return;
-if(!l.topups)l.topups=[];
-if(extra>0)l.topups.push({amt:extra,date:dt,items:newItems});
-if(!l.items)l.items=loanItems(l);
-newItems.forEach(function(x){l.items.push(x);});
-save();
-alert('Add भयो ✅');
 }
 function addPay(i){
 let a=parseFloat(prompt('कति पैसा दियो? रू'));
@@ -431,7 +406,7 @@ html+='<div class="loanBox"><div style="display:flex;justify-content:space-betwe
 +'<div style="font-size:13px">⏱️ '+durTxt(c)+' ('+c.days+' दिन) | ब्याज भएको: <b style="color:#e67e22">'+fmt(c.interest)+'</b></div>'
 +'<div style="font-size:13px">तिरेको: <span class="green">'+fmt(c.paid)+'</span> | <b>बाँकी: <span class="red">'+fmt(Math.max(0,c.due))+'</span></b></div>'
 +paysHtml
-+'<div class="row" style="margin-top:6px">'+(l.status=='open'?'<button class="mini pay" onclick="addPay('+i+')">💰 पैसा तिर्यो</button><button class="mini rel" onclick="releaseLoan('+i+')">🔓 सुन फिर्ता</button><button class="mini" style="background:#e67e22" onclick="editLoan('+i+')">➕ Aru Item + Taka</button>':'')+'<button class="mini" style="background:#6c5b2e" onclick="showSlip('+i+')">🧾 Receive Slip</button><button class="mini" style="background:#8e44ad" onclick="custLink('+i+')">🔗 Customer Link</button><button class="mini del" onclick="delLoan('+i+')">🗑️</button></div></div>';
++'<div class="row" style="margin-top:6px">'+(l.status=='open'?'<button class="mini pay" onclick="addPay('+i+')">💰 पैसा तिर्यो</button><button class="mini rel" onclick="releaseLoan('+i+')">🔓 सुन फिर्ता</button>':'')+'<button class="mini" style="background:#6c5b2e" onclick="showSlip('+i+')">🧾 Receive Slip</button><button class="mini" style="background:#8e44ad" onclick="custLink('+i+')">🔗 Customer Link</button><button class="mini del" onclick="delLoan('+i+')">🗑️</button></div></div>';
 });
 document.getElementById('loanList').innerHTML=html||'कुनै ऋण छैन।';
 document.getElementById('tPrin').innerText=fmt(tp);
