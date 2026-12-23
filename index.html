@@ -21,11 +21,9 @@ button{background:#B8860B;color:#fff;border:none;font-weight:700;cursor:pointer}
 
 <div class="card" id="loginCard" style="display:none">
 <h2>🔐 Dokan Login</h2>
-<input id="fbURL" placeholder="1. Firebase Database URL">
-<input id="fbKey" placeholder="2. Firebase Web API Key">
-<input id="shopName" placeholder="3. Dokaner naam (notun account hole)">
-<input id="email" type="email" placeholder="4. Email">
-<input id="pass" type="password" placeholder="5. Password (kompokkhe 6)">
+<input id="shopName" placeholder="1. Dokaner naam (notun account hole)">
+<input id="email" type="email" placeholder="2. Email">
+<input id="pass" type="password" placeholder="3. Password (kompokkhe 6)">
 <button onclick="doAuth(false)">Login</button>
 <button style="background:#2c3e50" onclick="doAuth(true)">Notun Dokan Account Kholo</button>
 <p id="loginMsg" class="grey" style="font-size:13px"></p></div>
@@ -68,7 +66,10 @@ button{background:#B8860B;color:#fff;border:none;font-weight:700;cursor:pointer}
 <div class="card" id="custView" style="display:none;text-align:center"></div>
 
 <script>
-let fbURL=(localStorage.getItem('fbURL')||'').replace(/\/$/,''),fbKey=localStorage.getItem('fbKey')||'';
+/* ===== EKHANE TOMAR 2 TA JINIS BOSAO ===== */
+let fbURL='EKHANE_URL_BOSAO';
+let fbKey='EKHANE_API_KEY_BOSAO';
+/* ======================================= */
 let user=JSON.parse(localStorage.getItem('bkUser')||'null');
 let data={custs:[],loans:[]},filter='open',selCust=-1,shopName='';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -91,12 +92,9 @@ function durTxt(c){return c.days==0?'आजै':(c.months?c.months+' महि�
 function makeToken(){let s='ABCDEFGHJKMNPQRSTUVWXYZ23456789',t='';for(let i=0;i<10;i++)t+=s[Math.floor(Math.random()*s.length)];return t;}
 
 function doAuth(signup){
- fbURL=document.getElementById('fbURL').value.trim().replace(/\/$/,'');
- fbKey=document.getElementById('fbKey').value.trim();
  let email=document.getElementById('email').value.trim(),pass=document.getElementById('pass').value;
  shopName=document.getElementById('shopName').value.trim();
- if(!fbURL||!fbKey||!email||!pass)return alert('Sob dao');
- localStorage.setItem('fbURL',fbURL);localStorage.setItem('fbKey',fbKey);
+ if(!email||!pass)return alert('Email ar password dao');
  document.getElementById('loginMsg').innerText='Wait...';
  let ep=signup?'signUp':'signInWithPassword';
  fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+ep+'?key='+fbKey,
@@ -129,7 +127,7 @@ function loadCloud(){
 }
 function save(){
  localStorage.setItem('goldLoan_'+user.uid,JSON.stringify(data));render();
- let payload={data:data,shopName:shopName,updated:Date.now()};
+ let payload={};payload.data=data;payload.shopName=shopName;payload.updated=Date.now();
  fetch(fbURL+'/shops/'+user.uid+'.json'+authQ(),{method:'PUT',body:JSON.stringify(payload)})
  .then(function(){document.getElementById('cloudMini').innerText='☁️ Cloud e save holo ✅';})
  .catch(function(){document.getElementById('cloudMini').innerText='⚠️ Cloud save holo na';});
@@ -169,18 +167,18 @@ function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileRead
 function custLink(i){
  let l=data.loans[i];if(!l.token)l.token=makeToken();
  let cust=data.custs[l.cust];
- let pub={shop:shopName,code:l.code,custName:cust?cust.name:'',items:loanItems(l),principal:l.principal,rate:l.rate,date:l.date,status:l.status,closedDate:l.closedDate||'',pays:l.pays||[],topups:l.topups||[]};
+ let pub={};pub.shop=shopName;pub.code=l.code;pub.custName=cust?cust.name:'';pub.items=loanItems(l);pub.principal=l.principal;pub.rate=l.rate;pub.date=l.date;pub.status=l.status;pub.closedDate=l.closedDate||'';pub.pays=l.pays||[];pub.topups=l.topups||[];
  fetch(fbURL+'/publicLoans/'+l.token+'.json'+authQ(),{method:'PUT',body:JSON.stringify(pub)})
  .then(function(r){if(!r.ok)throw 0;save();
-  let link=location.origin+location.pathname+'?v='+l.token+'&u='+encodeURIComponent(fbURL);
+  let link=location.origin+location.pathname+'?v='+l.token;
   let txt=l.code+'\n'+(cust?cust.name:'')+'\n'+itemsTxtNep(l)+'\nमिति: '+(toBS(l.date)||l.date)+'\nपैसा: '+toNepDigits(fmt(totalPrin(l)))+' ('+toNepDigits(l.rate)+'%)\n\n🔗 तपाईँको हिसाब हेर्नुहोस्:\n'+link;
   let wa=cust&&cust.phone?normPhone(cust.phone).replace(/\+/g,''):'';
   window.open((wa?'https://wa.me/'+wa+'?text=':'https://wa.me/?text=')+encodeURIComponent(txt),'_blank');
  }).catch(function(){alert('❌ Link holo na. Logout kore abar login koro.');});
 }
-function showCustomerView(token,u){
+function showCustomerView(token){
  let box=document.getElementById('custView');box.style.display='block';box.innerHTML='<h1>🏦 बन्धकी खाता</h1><p>लोड हुँदैछ...</p>';
- fetch(decodeURIComponent(u)+'/publicLoans/'+encodeURIComponent(token)+'.json').then(function(r){return r.json();}).then(function(l){
+ fetch(fbURL+'/publicLoans/'+encodeURIComponent(token)+'.json').then(function(r){return r.json();}).then(function(l){
   if(!l)throw 0;let cc=calcLoan(l);
   box.innerHTML='<h1>🏦 '+esc(l.shop||'बन्धकी खाता')+'</h1><p class="grey">तपाईँको ऋणको हिसाब</p><hr><div style="text-align:left;margin-top:10px">'
   +'<div>🧾 Code: <b>'+esc(l.code)+'</b></div><div>ग्राहक: <b>'+esc(l.custName)+'</b></div>'
@@ -218,10 +216,9 @@ function render(){
  document.getElementById('tDue').innerText=fmt(td);document.getElementById('tActive').innerText=act;document.getElementById('tClosed').innerText=clo;
 }
 let qp=new URLSearchParams(location.search);
-if(qp.get('v')){showCustomerView(qp.get('v'),qp.get('u'));}
+if(qp.get('v')){showCustomerView(qp.get('v'));}
 else{
- document.getElementById('fbURL').value=fbURL;document.getElementById('fbKey').value=fbKey;
- if(user&&fbURL&&Date.now()<user.exp)startApp();
+ if(user&&Date.now()<user.exp)startApp();
  else document.getElementById('loginCard').style.display='block';
 }
 </script></body></html>
