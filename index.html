@@ -167,7 +167,7 @@ function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileRead
 function custLink(i){
  let l=data.loans[i];if(!l.token)l.token=makeToken();
  let cust=data.custs[l.cust];
- let pub={};pub.shop=shopName;pub.code=l.code;pub.custName=cust?cust.name:'';pub.items=loanItems(l);pub.principal=l.principal;pub.rate=l.rate;pub.date=l.date;pub.status=l.status;pub.closedDate=l.closedDate||'';pub.pays=l.pays||[];pub.topups=l.topups||[];
+ let pub={};pub.shop=shopName;pub.owner=user.uid;pub.code=l.code;pub.custName=cust?cust.name:'';pub.items=loanItems(l);pub.principal=l.principal;pub.rate=l.rate;pub.date=l.date;pub.status=l.status;pub.closedDate=l.closedDate||'';pub.pays=l.pays||[];pub.topups=l.topups||[];
  fetch(fbURL+'/publicLoans/'+l.token+'.json'+authQ(),{method:'PUT',body:JSON.stringify(pub)})
  .then(function(r){if(!r.ok)throw 0;save();
   let link=location.origin+location.pathname+'?v='+l.token;
