@@ -16,19 +16,28 @@ button{background:#B8860B;color:#fff;border:none;font-weight:700;cursor:pointer}
 .sug{border:1px solid #ddd;border-radius:8px;max-height:160px;overflow:auto;background:#fff;display:none}
 .sug div{padding:10px 12px;border-bottom:1px solid #eee;cursor:pointer}
 .thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid #B8860B}
-#payModal{display:none;position:fixed;left:0;top:0;width:100%;height:100%;background:#0008;z-index:99}
-#payModal .box{background:#fff;margin:25% 16px;padding:18px;border-radius:14px}
+.modal{display:none;position:fixed;left:0;top:0;width:100%;height:100%;background:#0008;z-index:99}
+.modal .box{background:#fff;margin:25% 16px;padding:18px;border-radius:14px}
 @media print{body *{visibility:hidden}#slipArea,#slipArea *{visibility:visible}#slipArea{position:absolute;left:0;top:0;width:100%}}
 </style></head><body>
 <h1>🏦 बन्धकी खाता</h1><p style="text-align:center;color:#666;font-size:13px">सुन धितो - पैसा ऋण - ब्याज हिसाब</p>
 
-<div id="payModal"><div class="box">
+<div id="payModal" class="modal"><div class="box">
 <h2>💰 कति पैसा दियो?</h2>
 <input id="payAmt" type="number" placeholder="पैसा लेख्नुहोस्" oninput="showPayWords()">
 <p id="payWords" style="font-size:16px;font-weight:700;color:#B8860B;text-align:center;min-height:22px"></p>
 <input id="payDate" type="date">
 <div class="row"><button style="background:#888" onclick="closePay()">रद्द गर्नुहोस्</button>
 <button style="background:#1e8449" onclick="confirmPay()">सेभ गर्नुहोस्</button></div>
+</div></div>
+
+<div id="passModal" class="modal"><div class="box">
+<h2>🔑 Password bodlao</h2>
+<p class="grey" style="font-size:13px">Notun password dile purono password diye ar keu dhukte parbe na.</p>
+<input id="newPass" type="password" placeholder="Notun password (kompokkhe 6)">
+<input id="newPass2" type="password" placeholder="Abar notun password">
+<div class="row"><button style="background:#888" onclick="closePass()">Batol</button>
+<button style="background:#c0392b" onclick="changePass()">Password bodlao</button></div>
 </div></div>
 
 <div class="card" id="loginCard" style="display:none">
@@ -43,6 +52,7 @@ button{background:#B8860B;color:#fff;border:none;font-weight:700;cursor:pointer}
 <div id="app" style="display:none">
 <div class="card" style="display:flex;justify-content:space-between;align-items:center">
 <b id="shopTitle">🏪 Dokan</b><button class="small" style="background:#c0392b" onclick="logout()">Logout</button></div>
+<button style="background:#2c3e50" onclick="document.getElementById('passModal').style.display='block'">🔑 Password bodlao (onno lok bondho korte)</button>
 <p id="cloudMini" style="text-align:center;font-size:12px;color:#1e8449"></p>
 <div class="card"><div class="row">
 <div style="text-align:center"><div class="grey" style="font-size:12px">ऋणमा दिएको (साँवा)</div><div class="bal red" id="tPrin">रू 0</div></div>
@@ -97,6 +107,8 @@ var NEP_NUM=['शून्य','एक','दुई','तीन','चार','प
 function numWords(n){n=Math.floor(n);if(!n||n<0)return'';let s='';let cr=Math.floor(n/10000000);if(cr){s+=numWords(cr)+' करोड ';n%=10000000;}let lk=Math.floor(n/100000);if(lk){s+=NEP_NUM[lk]+' लाख ';n%=100000;}let hj=Math.floor(n/1000);if(hj){s+=NEP_NUM[hj]+' हजार ';n%=1000;}let sy=Math.floor(n/100);if(sy){s+=NEP_NUM[sy]+' सय ';n%=100;}if(n)s+=NEP_NUM[n];return s.trim();}
 function showAmtWords(){let p=parseFloat(document.getElementById('principal').value),r=document.getElementById('rate').value;let t='';if(p)t='रू '+toNepDigits(p.toLocaleString('en-IN'))+' ('+numWords(p)+' रुपैयाँ)';if(r)t+=(t?' | ':'')+'ब्याज: '+toNepDigits(r)+'%';document.getElementById('amtWords').innerText=t;}
 function showPayWords(){let p=parseFloat(document.getElementById('payAmt').value);document.getElementById('payWords').innerText=p?'रू '+toNepDigits(p.toLocaleString('en-IN'))+' ('+numWords(p)+' रुपैयाँ)':'';}
+function closePass(){document.getElementById('passModal').style.display='none';}
+function changePass(){let a=document.getElementById('newPass').value,b=document.getElementById('newPass2').value;if(a.length<6)return alert('Password kompokkhe 6 hote hobe');if(a!=b)return alert('Duto password mile ni');fetch('https://identitytoolkit.googleapis.com/v1/accounts:update?key='+fbKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:user.token,password:a,returnSecureToken:true})}).then(function(r){return r.json();}).then(function(res){if(res.error)throw res.error.message;user.token=res.idToken;user.exp=Date.now()+3500000;localStorage.setItem('bkUser',JSON.stringify(user));closePass();alert('✅ Password bodle geche. Purono password diye ar keu dhukte parbe na.');}).catch(function(e){alert('❌ Holo na: '+e+'\nLogout kore abar login kore try koro.');});}
 function normPhone(p){p=String(p||'').replace(/[^0-9+]/g,'');if(!p)return'';if(p[0]=='+')return p;if(p.indexOf('977')==0&&p.length==13)return'+'+p;if(p[0]=='0')p=p.slice(1);if(p.length==10&&p[0]=='9')return'+977'+p;return p;}
 function toBS(iso){if(!iso)return'';var diff=Math.floor((new Date(iso+'T00:00:00')-new Date('2023-04-14T00:00:00'))/86400000);if(diff<0)return'';var y=2080;while(BS_TABLE[y]){var tot=BS_TABLE[y].reduce(function(a,b){return a+b;},0);if(diff<tot)break;diff-=tot;y++;}if(!BS_TABLE[y])return'';var ml=BS_TABLE[y],m=0;while(m<12&&diff>=ml[m]){diff-=ml[m];m++;}return toNepDigits(diff+1)+' '+BS_MONTHS[m]+' '+toNepDigits(y);}
 function weightTxt(w){let n=parseFloat(w);return isNaN(n)||!w?(w||'-'):n+' लाल = '+(n/100)+' तोला';}
