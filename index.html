@@ -24,110 +24,75 @@ button{background:#B8860B;color:#fff;border:none;font-weight:700;cursor:pointer}
 </style></head><body>
 <h1>🏦 बन्धकी खाता</h1><p style="text-align:center;color:#666;font-size:13px">सुन धितो - पैसा ऋण - ब्याज हिसाब</p>
 <button id="installBtn" onclick="installApp()">📲 Install App</button>
-
-<div id="installModal" class="modal"><div class="box">
-<h2>📲 Install गर्नुहोस्</h2>
+<div id="installModal" class="modal"><div class="box"><h2>📲 Install गर्नुहोस्</h2>
 <p>1. माथिको दायाँ <b>⋮</b> मा थिच्नुहोस्<br>2. <b>Add to Home screen</b> / <b>Install app</b> थिच्नुहोस्<br>3. <b>Add / Install</b> थिच्नुहोस्</p>
-<p class="grey" style="font-size:13px">त्यसपछि फोनमा 🏦 बन्धकी खाता आइकन आउँछ।</p>
-<button style="background:#888" onclick="document.getElementById('installModal').style.display='none'">बन्द गर्नुहोस्</button>
-</div></div>
-
-<div id="lockScreen"><div class="card" style="margin-top:40px;text-align:center">
-<h2>🔒 समय सकियो</h2>
-<p>तपाईँको <b>7 दिनको फ्री</b> सकियो।</p>
-<p style="font-size:20px">मासिक: <b class="red">रू ५००</b></p>
+<button style="background:#888" onclick="document.getElementById('installModal').style.display='none'">बन्द गर्नुहोस्</button></div></div>
+<div id="lockScreen"><div class="card" style="margin-top:40px;text-align:center"><h2>🔒 समय सकियो</h2>
+<p>तपाईँको <b>७ दिनको फ्री</b> सकियो।</p><p style="font-size:20px">मासिक: <b class="red">रू ५००</b></p>
 <p style="font-size:18px">eSewa: <b class="green">९८०८९१६३५५</b></p>
 <p>पैसा पठाएर तलको <b>UID</b> पठाउनुहोस्,<br>तपाईँलाई <b>Activation Code</b> दिइनेछ।</p>
 <p style="background:#eee;padding:10px;border-radius:8px;word-break:break-all" id="lockUid"></p>
 <input id="actCode" placeholder="Activation Code लेख्नुहोस्">
 <button style="background:#1e8449" onclick="activate()">✅ चालु गर्नुहोस्</button>
-<button style="background:#888" onclick="logout()">Logout</button>
-</div></div>
-
-<div id="payModal" class="modal"><div class="box">
-<h2>💰 कति पैसा दियो?</h2>
+<button style="background:#888" onclick="logout()">बाहिर निस्कनुहोस्</button></div></div>
+<div id="payModal" class="modal"><div class="box"><h2>💰 कति पैसा दियो?</h2>
 <input id="payAmt" type="number" placeholder="पैसा लेख्नुहोस्" oninput="showPayWords()">
 <p id="payWords" style="font-size:16px;font-weight:700;color:#B8860B;text-align:center;min-height:22px"></p>
-<input id="payDate" type="date">
-<div class="row"><button style="background:#888" onclick="closePay()">रद्द गर्नुहोस्</button>
-<button style="background:#1e8449" onclick="confirmPay()">सेभ गर्नुहोस्</button></div>
-</div></div>
-
-<div id="passModal" class="modal"><div class="box">
-<h2>🔑 Change Password</h2>
-<input id="newPass" type="password" placeholder="New Password">
-<input id="newPass2" type="password" placeholder="New Password Again">
-<div class="row"><button style="background:#888" onclick="closePass()">Cancel</button>
-<button style="background:#c0392b" onclick="changePass()">Change Password</button></div>
-</div></div>
-
-<div class="card" id="loginCard" style="display:none">
-<h2>🔐 Dokan Login</h2>
-<input id="shopName" placeholder="1. Dokaner naam (notun account hole)">
-<input id="email" type="email" placeholder="2. Email">
-<input id="pass" type="password" placeholder="3. Password (kompokkhe 6)">
-<button onclick="doAuth(false)">Login</button>
-<button style="background:#2c3e50" onclick="doAuth(true)">Notun Dokan Account Kholo</button>
-<button style="background:#fff;color:#c0392b;border:1px solid #c0392b" onclick="resetPass()">Password bhule gecho?</button>
+<input id="payDate" type="date"><div class="row"><button style="background:#888" onclick="closePay()">रद्द गर्नुहोस्</button>
+<button style="background:#1e8449" onclick="confirmPay()">सेभ गर्नुहोस्</button></div></div></div>
+<div id="passModal" class="modal"><div class="box"><h2>🔑 पासवर्ड बदल्नुहोस्</h2>
+<input id="newPass" type="password" placeholder="नयाँ पासवर्ड"><input id="newPass2" type="password" placeholder="नयाँ पासवर्ड फेरि">
+<div class="row"><button style="background:#888" onclick="closePass()">रद्द गर्नुहोस्</button>
+<button style="background:#c0392b" onclick="changePass()">पासवर्ड बदल्नुहोस्</button></div></div></div>
+<div class="card" id="loginCard" style="display:none"><h2>🔐 दोकान लगइन</h2>
+<input id="shopName" placeholder="१. दोकानको नाम (नयाँ खाता भए)"><input id="email" type="email" placeholder="२. Email">
+<input id="pass" type="password" placeholder="३. पासवर्ड (कम्तिमा ६)">
+<button onclick="doAuth(false)">लगइन गर्नुहोस्</button>
+<button style="background:#2c3e50" onclick="doAuth(true)">नयाँ दोकान खाता खोल्नुहोस्</button>
+<button style="background:#fff;color:#c0392b;border:1px solid #c0392b" onclick="resetPass()">पासवर्ड बिर्सनुभयो?</button>
 <p id="loginMsg" class="grey" style="font-size:13px"></p></div>
-
 <div id="app" style="display:none">
 <div class="card" style="display:flex;justify-content:space-between;align-items:center">
-<b id="shopTitle">🏪 Dokan</b><button class="small" style="background:#c0392b" onclick="logout()">Logout</button></div>
+<b id="shopTitle">🏪 दोकान</b><button class="small" style="background:#c0392b" onclick="logout()">बाहिर निस्कनुहोस्</button></div>
 <p id="subLine" style="text-align:center;font-weight:700;color:#e67e22"></p>
-<button style="background:#2c3e50" onclick="document.getElementById('passModal').style.display='block'">🔑 Change Password</button>
-
-<div class="card" id="adminCard" style="display:none;border:2px solid #8e44ad">
-<h2>👑 Admin - Activation Code</h2>
+<button style="background:#2c3e50" onclick="document.getElementById('passModal').style.display='block'">🔑 पासवर्ड बदल्नुहोस्</button>
+<div class="card" id="adminCard" style="display:none;border:2px solid #8e44ad"><h2>👑 Admin - Activation Code</h2>
 <input id="admUid" placeholder="Dokandarer UID bosao">
 <select id="admMonths"><option value="1">1 Mas</option><option value="3">3 Mas</option><option value="6">6 Mas</option><option value="12">12 Mas</option></select>
 <button style="background:#8e44ad" onclick="makeCode()">Code Banao</button>
 <p id="admCode" style="text-align:center;font-weight:800;font-size:18px;word-break:break-all"></p></div>
-
 <p id="cloudMini" style="text-align:center;font-size:12px;color:#1e8449"></p>
 <div class="card"><div class="row">
 <div style="text-align:center"><div class="grey" style="font-size:12px">ऋणमा दिएको (साँवा)</div><div class="bal red" id="tPrin">रू 0</div></div>
 <div style="text-align:center"><div class="grey" style="font-size:12px">ब्याज बाँकी</div><div class="bal" style="color:#e67e22" id="tInt">रू 0</div></div></div>
 <div style="text-align:center">💰 कुल पाउने: <b class="green" id="tDue">रू 0</b></div>
 <div style="text-align:center;font-size:13px;color:#666">चालु ऋण: <b id="tActive">0</b> | फिर्ता: <b id="tClosed">0</b></div></div>
-
 <div class="card" id="remCard" style="display:none;border:2px solid #c0392b"><h2>⏰ सम्झना गर्नुपर्ने</h2><div id="remList"></div></div>
 <div class="card"><h2>📊 यस महिनाको रिपोर्ट</h2><div id="reportBox" style="font-size:14px"></div></div>
-
-<div class="card"><h2>➕ नयाँ ग्राहक</h2><input id="custName" placeholder="ग्राहकको नाम">
-<input id="custPhone" type="tel" placeholder="फोन नम्बर"><button onclick="addCust()">ग्राहक थप्नुहोस्</button></div>
-
 <div class="card"><h2>🏦 नयाँ ऋण (सुन धितो)</h2>
-<input id="custSearch" placeholder="🔍 नाम वा फोन खोज्नुहोस्" oninput="custSuggest()" autocomplete="off"><div id="custSug" class="sug"></div>
+<input id="custSearch" placeholder="👤 ग्राहकको नाम लेख्नुहोस्" oninput="custSuggest()" autocomplete="off"><div id="custSug" class="sug"></div>
+<input id="custPhoneLoan" type="tel" placeholder="📱 फोन नम्बर (नयाँ ग्राहक भए)">
 <button type="button" style="background:#2c3e50" onclick="document.getElementById('photoIn').click()">📷 ग्राहकको फोटो खिच्नुहोस्</button>
 <input type="file" id="photoIn" accept="image/*" capture="environment" style="display:none" onchange="onPhoto(event)">
-<div id="photoPrev" style="text-align:center"></div>
-<div id="itemRows"></div>
+<div id="photoPrev" style="text-align:center"></div><div id="itemRows"></div>
 <button style="background:#2c3e50" onclick="addItemRow()">➕ अरू सामान थप्नुहोस्</button>
 <div class="row"><input id="principal" type="number" placeholder="कति पैसा दियौ? रू" oninput="showAmtWords()"><input id="rate" type="number" step="0.1" placeholder="महिना ब्याज %" oninput="showAmtWords()"></div>
 <p id="amtWords" style="font-size:15px;font-weight:700;color:#B8860B;text-align:center;min-height:20px"></p>
 <input type="date" id="loanDate" onchange="showBSDate()"><p id="bsDateLine" class="grey" style="font-size:12px"></p>
 <button onclick="addLoan()">ऋण सेभ गर्नुहोस्</button></div>
-
-<div class="card"><h2>📒 सबै ऋण</h2><input id="search" placeholder="🔍 नाम, फोन वा Code खोज्नुहोस्" oninput="render()">
+<div class="card"><h2>📒 सबै ऋण</h2><input id="search" placeholder="🔍 नाम, फोन वा नम्बर खोज्नुहोस्" oninput="render()">
 <div class="row"><button class="small" style="background:#1e8449" onclick="setFilter('open')">चालु ऋण</button>
 <button class="small" onclick="setFilter('closed')">फिर्ता भएको</button><button class="small" style="background:#B8860B" onclick="setFilter('all')">सबै</button></div>
 <div id="loanList"></div></div>
-
 <div class="card" id="slipCard" style="display:none"><h2>🧾 रसिद</h2><div id="slipArea"></div>
 <button onclick="window.print()">🖨️ छाप्नुहोस् / PDF</button></div>
-
-<div class="card"><div class="row">
-<button onclick="exportData()">⬇️ ब्याकअप डाउनलोड</button>
+<div class="card"><div class="row"><button onclick="exportData()">⬇️ ब्याकअप डाउनलोड</button>
 <button style="background:#2c3e50" onclick="document.getElementById('importFile').click()">📂 ब्याकअप फिर्ता ल्याउनुहोस्</button></div>
 <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)"></div>
 </div>
-
 <div class="card" id="custView" style="display:none;text-align:center"></div>
-
 <script>
-let ADMIN_EMAIL='bhutnath50@gmail.com';
-let SECRET='bandhaki2026gopon';
+let ADMIN_EMAIL='bhutnath50@gmail.com';let SECRET='bandhaki2026gopon';
 let fbURL='https://bandhaki-khata-8a6bf-default-rtdb.asia-southeast1.firebasedatabase.app';
 let fbKey='AIzaSyCYEUKWU4jTr6BrG7r0jW6hU3wpFdyNxIs';
 let user=JSON.parse(localStorage.getItem('bkUser')||'null');
@@ -136,13 +101,12 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();def
 window.addEventListener('appinstalled',function(){document.getElementById('installBtn').style.display='none';});
 if(window.matchMedia('(display-mode: standalone)').matches)document.getElementById('installBtn').style.display='none';
 function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(){deferredPrompt=null;});}else{document.getElementById('installModal').style.display='block';}}
-function resetPass(){let email=document.getElementById('email').value.trim();if(!email)return alert('Age email ta lekho');fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key='+fbKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestType:'PASSWORD_RESET',email:email})}).then(function(r){return r.json();}).then(function(res){if(res.error)throw res.error.message;alert('✅ Email pathano hoyeche. Gmail khule link e chap diye notun password bosao. Spam eo dekho.');}).catch(function(e){alert('❌ '+e);});}
+function resetPass(){let email=document.getElementById('email').value.trim();if(!email)return alert('पहिला Email लेख्नुहोस्');fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key='+fbKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestType:'PASSWORD_RESET',email:email})}).then(function(r){return r.json();}).then(function(res){if(res.error)throw res.error.message;alert('✅ Email पठाइयो। Gmail खोलेर लिङ्क थिची नयाँ पासवर्ड राख्नुहोस्।');}).catch(function(e){alert('❌ '+e);});}
 function hashCode(s){let h=0;for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0;}return h.toString(36).toUpperCase();}
 function codeFor(uid,until){return until+'-'+hashCode(uid+until+SECRET);}
 function makeCode(){let uid=document.getElementById('admUid').value.trim(),m=+document.getElementById('admMonths').value;if(!uid)return alert('UID dao');let d=new Date();d.setMonth(d.getMonth()+m);let until=d.toISOString().slice(0,10);document.getElementById('admCode').innerText=codeFor(uid,until);}
-function activate(){let code=document.getElementById('actCode').value.trim();let until=code.slice(0,10);if(code!=codeFor(user.uid,until)||until<todayStr())return alert('❌ Code thik na');subObj=subObj||{};subObj.paidUntil=until;save();checkSub();alert('✅ Chalu holo '+until+' porjonto');}
-function checkSub(){if(user&&user.email==ADMIN_EMAIL){document.getElementById('subLine').innerText='👑 Admin';document.getElementById('lockScreen').style.display='none';return;}
-let today=todayStr();
+function activate(){let code=document.getElementById('actCode').value.trim();let until=code.slice(0,10);if(code!=codeFor(user.uid,until)||until<todayStr())return alert('❌ Code मिलेन');subObj=subObj||{};subObj.paidUntil=until;save();checkSub();alert('✅ चालु भयो '+(toBS(until)||until)+' सम्म');}
+function checkSub(){if(user&&user.email==ADMIN_EMAIL){document.getElementById('subLine').innerText='👑 Admin';document.getElementById('lockScreen').style.display='none';return;}let today=todayStr();
 if(subObj&&subObj.paidUntil&&subObj.paidUntil>=today){document.getElementById('subLine').innerText='✅ चालु छ: '+(toBS(subObj.paidUntil)||subObj.paidUntil)+' सम्म';document.getElementById('lockScreen').style.display='none';return;}
 if(subObj&&subObj.trialStart){let left=7-daysBetween(subObj.trialStart,today);if(left>0){document.getElementById('subLine').innerText='🎁 फ्री ट्रायल: '+toNepDigits(left)+' दिन बाँकी';document.getElementById('lockScreen').style.display='none';return;}}
 document.getElementById('lockUid').innerText=user.uid;document.getElementById('lockScreen').style.display='block';}
@@ -155,7 +119,7 @@ function numWords(n){n=Math.floor(n);if(!n||n<0)return'';let s='';let cr=Math.fl
 function showAmtWords(){let p=parseFloat(document.getElementById('principal').value),r=document.getElementById('rate').value;let t='';if(p)t='रू '+toNepDigits(p.toLocaleString('en-IN'))+' ('+numWords(p)+' रुपैयाँ)';if(r)t+=(t?' | ':'')+'ब्याज: '+toNepDigits(r)+'%';document.getElementById('amtWords').innerText=t;}
 function showPayWords(){let p=parseFloat(document.getElementById('payAmt').value);document.getElementById('payWords').innerText=p?'रू '+toNepDigits(p.toLocaleString('en-IN'))+' ('+numWords(p)+' रुपैयाँ)':'';}
 function closePass(){document.getElementById('passModal').style.display='none';}
-function changePass(){let a=document.getElementById('newPass').value,b=document.getElementById('newPass2').value;if(a.length<6)return alert('Password kompokkhe 6 hote hobe');if(a!=b)return alert('Duto password mile ni');fetch('https://identitytoolkit.googleapis.com/v1/accounts:update?key='+fbKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:user.token,password:a,returnSecureToken:true})}).then(function(r){return r.json();}).then(function(res){if(res.error)throw res.error.message;user.token=res.idToken;user.exp=Date.now()+3500000;localStorage.setItem('bkUser',JSON.stringify(user));closePass();alert('✅ Password bodle geche.');}).catch(function(e){alert('❌ Holo na: '+e);});}
+function changePass(){let a=document.getElementById('newPass').value,b=document.getElementById('newPass2').value;if(a.length<6)return alert('पासवर्ड कम्तिमा ६ हुनुपर्छ');if(a!=b)return alert('दुई पासवर्ड मिलेन');fetch('https://identitytoolkit.googleapis.com/v1/accounts:update?key='+fbKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:user.token,password:a,returnSecureToken:true})}).then(function(r){return r.json();}).then(function(res){if(res.error)throw res.error.message;user.token=res.idToken;user.exp=Date.now()+3500000;localStorage.setItem('bkUser',JSON.stringify(user));closePass();alert('✅ पासवर्ड बदलियो।');}).catch(function(e){alert('❌ भएन: '+e);});}
 function normPhone(p){p=String(p||'').replace(/[^0-9+]/g,'');if(!p)return'';if(p[0]=='+')return p;if(p.indexOf('977')==0&&p.length==13)return'+'+p;if(p[0]=='0')p=p.slice(1);if(p.length==10&&p[0]=='9')return'+977'+p;return p;}
 function toBS(iso){if(!iso)return'';var diff=Math.floor((new Date(iso+'T00:00:00')-new Date('2023-04-14T00:00:00'))/86400000);if(diff<0)return'';var y=2080;while(BS_TABLE[y]){var tot=BS_TABLE[y].reduce(function(a,b){return a+b;},0);if(diff<tot)break;diff-=tot;y++;}if(!BS_TABLE[y])return'';var ml=BS_TABLE[y],m=0;while(m<12&&diff>=ml[m]){diff-=ml[m];m++;}return toNepDigits(diff+1)+' '+BS_MONTHS[m]+' '+toNepDigits(y);}
 function weightTxt(w){let n=parseFloat(w);return isNaN(n)||!w?(w||'-'):n+' लाल = '+(n/100)+' तोला';}
@@ -173,15 +137,15 @@ function makeToken(){let s='ABCDEFGHJKMNPQRSTUVWXYZ23456789',t='';for(let i=0;i<
 function onPhoto(ev){let f=ev.target.files[0];if(!f)return;let img=new Image();img.onload=function(){let cv=document.createElement('canvas'),sc=Math.min(1,600/img.width);cv.width=img.width*sc;cv.height=img.height*sc;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);loanPhoto=cv.toDataURL('image/jpeg',0.6);document.getElementById('photoPrev').innerHTML='<img class="thumb" src="'+loanPhoto+'"><div class="green" style="font-size:12px">फोटो भयो ✅</div>';};img.src=URL.createObjectURL(f);}
 function remindWA(i){let l=data.loans[i],cust=data.custs[l.cust],c=calcLoan(l);let txt='नमस्ते '+(cust?cust.name:'')+' 🙏\n'+shopName+' बाट सम्झना गराएको।\nतपाईँको बन्धकी '+l.code+' को '+toNepDigits(durTxt(c))+' भयो।\nबाँकी: '+toNepDigits(fmt(Math.max(0,c.due)))+'\nकृपया ब्याज तिर्न वा सुन फिर्ता लिन आउनुहोस्।';let wa=cust&&cust.phone?normPhone(cust.phone).replace(/\+/g,''):'';window.open((wa?'https://wa.me/'+wa+'?text=':'https://wa.me/?text=')+encodeURIComponent(txt),'_blank');}
 function renderExtras(){let ym=todayStr().slice(0,7),newC=0,newAmt=0,payAmt=0,closedC=0,rem='';data.loans.forEach(function(l,i){if((l.date||'').slice(0,7)==ym){newC++;newAmt+=l.principal||0;}(l.topups||[]).forEach(function(t){if((t.date||'').slice(0,7)==ym)newAmt+=t.amt;});(l.pays||[]).forEach(function(p){if((p.date||'').slice(0,7)==ym)payAmt+=p.amt;});if(l.status=='closed'&&(l.closedDate||'').slice(0,7)==ym)closedC++;if(l.status=='open'){let d=daysBetween(l.date,todayStr());if(d>=180){let cust=data.custs[l.cust];rem+='<div class="loanBox"><b>'+esc(cust?cust.name:'')+'</b> ('+esc(l.code)+')<div class="red" style="font-size:13px">⏰ '+(d>=365?'१ वर्ष':'६ महिना')+' भइसक्यो ('+toNepDigits(durTxt(calcLoan(l)))+')</div><div style="font-size:13px">बाँकी: <b>'+toNepDigits(fmt(Math.max(0,calcLoan(l).due)))+'</b></div><button class="mini pay" onclick="remindWA('+i+')">💬 WhatsApp मा सम्झना पठाउनुहोस्</button></div>';}}});document.getElementById('reportBox').innerHTML='🏦 नयाँ बन्धकी: <b>'+toNepDigits(newC)+' वटा</b><br>💸 ऋण दिएको: <b class="red">'+toNepDigits(fmt(newAmt))+'</b><br>💰 पैसा फिर्ता आएको: <b class="green">'+toNepDigits(fmt(payAmt))+'</b><br>✅ सुन फिर्ता भएको: <b>'+toNepDigits(closedC)+' वटा</b>';document.getElementById('remCard').style.display=rem?'block':'none';document.getElementById('remList').innerHTML=rem;}
-function doAuth(signup){let email=document.getElementById('email').value.trim(),pass=document.getElementById('pass').value;shopName=document.getElementById('shopName').value.trim();if(!email||!pass)return alert('Email ar password dao');document.getElementById('loginMsg').innerText='Wait...';let ep=signup?'signUp':'signInWithPassword';fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+ep+'?key='+fbKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass,returnSecureToken:true})}).then(function(r){return r.json();}).then(function(res){if(res.error)throw res.error.message;user={uid:res.localId,token:res.idToken,email:email,exp:Date.now()+3500000};localStorage.setItem('bkUser',JSON.stringify(user));if(signup&&shopName)localStorage.setItem('shopName_'+user.uid,shopName);startApp();}).catch(function(e){document.getElementById('loginMsg').innerText='❌ '+e;});}
+function doAuth(signup){let email=document.getElementById('email').value.trim(),pass=document.getElementById('pass').value;shopName=document.getElementById('shopName').value.trim();if(!email||!pass)return alert('Email र पासवर्ड दिनुहोस्');document.getElementById('loginMsg').innerText='पर्खनुहोस्...';let ep=signup?'signUp':'signInWithPassword';fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+ep+'?key='+fbKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass,returnSecureToken:true})}).then(function(r){return r.json();}).then(function(res){if(res.error)throw res.error.message;user={uid:res.localId,token:res.idToken,email:email,exp:Date.now()+3500000};localStorage.setItem('bkUser',JSON.stringify(user));if(signup&&shopName)localStorage.setItem('shopName_'+user.uid,shopName);startApp();}).catch(function(e){document.getElementById('loginMsg').innerText='❌ '+e;});}
 function logout(){localStorage.removeItem('bkUser');location.reload();}
 function authQ(){return '?auth='+user.token;}
 function startApp(){document.getElementById('loginCard').style.display='none';document.getElementById('app').style.display='block';shopName=localStorage.getItem('shopName_'+user.uid)||user.email;document.getElementById('shopTitle').innerText='🏪 '+shopName;if(user.email==ADMIN_EMAIL)document.getElementById('adminCard').style.display='block';data=JSON.parse(localStorage.getItem('goldLoan_'+user.uid)||'{"custs":[],"loans":[]}');document.getElementById('loanDate').value=todayStr();showBSDate();document.getElementById('itemRows').innerHTML=itemRowHtml();render();loadCloud();}
-function loadCloud(){fetch(fbURL+'/shops/'+user.uid+'.json'+authQ()).then(function(r){return r.json();}).then(function(res){if(res&&res.data&&res.data.loans){data=res.data;if(res.shopName){shopName=res.shopName;document.getElementById('shopTitle').innerText='🏪 '+shopName;}localStorage.setItem('goldLoan_'+user.uid,JSON.stringify(data));render();}subObj=(res&&res.sub)?res.sub:null;if(!subObj){subObj={trialStart:todayStr()};save();}checkSub();document.getElementById('cloudMini').innerText='☁️ Cloud connected ✅';}).catch(function(){document.getElementById('cloudMini').innerText='⚠️ Cloud holo na';});}
-function save(){localStorage.setItem('goldLoan_'+user.uid,JSON.stringify(data));render();let payload={};payload.data=data;payload.shopName=shopName;payload.sub=subObj;payload.updated=Date.now();fetch(fbURL+'/shops/'+user.uid+'.json'+authQ(),{method:'PUT',body:JSON.stringify(payload)}).then(function(){document.getElementById('cloudMini').innerText='☁️ Cloud e save holo ✅';}).catch(function(){document.getElementById('cloudMini').innerText='⚠️ Cloud save holo na';});}
+function loadCloud(){fetch(fbURL+'/shops/'+user.uid+'.json'+authQ()).then(function(r){return r.json();}).then(function(res){if(res&&res.data&&res.data.loans){data=res.data;if(res.shopName){shopName=res.shopName;document.getElementById('shopTitle').innerText='🏪 '+shopName;}localStorage.setItem('goldLoan_'+user.uid,JSON.stringify(data));render();}subObj=(res&&res.sub)?res.sub:null;if(!subObj){subObj={trialStart:todayStr()};save();}checkSub();document.getElementById('cloudMini').innerText='☁️ Cloud जोडियो ✅';}).catch(function(){document.getElementById('cloudMini').innerText='⚠️ Cloud भएन';});}
+function save(){localStorage.setItem('goldLoan_'+user.uid,JSON.stringify(data));render();let payload={};payload.data=data;payload.shopName=shopName;payload.sub=subObj;payload.updated=Date.now();fetch(fbURL+'/shops/'+user.uid+'.json'+authQ(),{method:'PUT',body:JSON.stringify(payload)}).then(function(){document.getElementById('cloudMini').innerText='☁️ Cloud मा सेभ भयो ✅';}).catch(function(){document.getElementById('cloudMini').innerText='⚠️ Cloud सेभ भएन';});}
 function findOpenLoanForCust(ci){let c0=data.custs[ci];if(!c0)return -1;for(let i=0;i<data.loans.length;i++){let l=data.loans[i];if(l.status!='open')continue;let cc=data.custs[l.cust];if(cc&&cc.name.toLowerCase()==c0.name.toLowerCase()&&normPhone(cc.phone)==normPhone(c0.phone))return i;}return -1;}
-function custSuggest(){let q=document.getElementById('custSearch').value.toLowerCase().trim(),box=document.getElementById('custSug');selCust=-1;if(!q){box.style.display='none';return;}let h='';data.custs.forEach(function(c,i){if(c.name.toLowerCase().indexOf(q)>-1||(c.phone||'').indexOf(q)>-1)h+='<div onclick="pickCust('+i+')">'+esc(c.name)+(c.phone?' - '+esc(c.phone):'')+'</div>';});box.innerHTML=h||'<div style="color:#c0392b">❌ ग्राहक छैन</div>';box.style.display='block';}
-function pickCust(i){selCust=i;let c=data.custs[i];document.getElementById('custSearch').value=c.name+(c.phone?' - '+c.phone:'');document.getElementById('custSug').style.display='none';}
+function custSuggest(){let q=document.getElementById('custSearch').value.toLowerCase().trim(),box=document.getElementById('custSug');selCust=-1;if(!q){box.style.display='none';return;}let h='';data.custs.forEach(function(c,i){if(c.name.toLowerCase().indexOf(q)>-1||(c.phone||'').indexOf(q)>-1)h+='<div onclick="pickCust('+i+')">👤 '+esc(c.name)+(c.phone?' - '+esc(c.phone):'')+'</div>';});box.innerHTML=h||'<div style="color:#1e8449">➕ नयाँ ग्राहक थपिनेछ, फोन नम्बर लेख्नुहोस्</div>';box.style.display='block';}
+function pickCust(i){selCust=i;let c=data.custs[i];document.getElementById('custSearch').value=c.name;document.getElementById('custPhoneLoan').value=c.phone||'';document.getElementById('custSug').style.display='none';}
 var ITEM_OPTS='<option>Necklace</option><option>Ranihaar</option><option>Chura</option><option>Aunthi</option><option>Bracelet</option><option>Chain</option><option>Jhumka</option><option>Tikka</option><option>Mangalsutra</option><option>Tilhri</option><option>Jantar</option><option value="Aru">अरू</option>';
 var PCS_OPTS='<option value="1">1 पिस</option><option value="2">2 पिस</option><option value="3">3 पिस</option><option value="4">4 पिस</option><option value="5">5 पिस</option>';
 function itemRowHtml(){return '<div class="itemRow" style="border:1px dashed #ddd;border-radius:8px;padding:8px;margin:6px 0"><div class="row"><select class="itSel" onchange="onRowItemChange(this)">'+ITEM_OPTS+'</select><select class="itPcs">'+PCS_OPTS+'</select></div><input class="itOther" placeholder="सामानको नाम" style="display:none"><div class="row"><input class="itWt" type="number" placeholder="तौल - लालमा" oninput="onRowLaal(this)"><button type="button" class="mini del" style="flex:0 0 auto" onclick="removeRow(this)">✕</button></div><p class="tolaLine grey" style="font-size:12px"></p></div>';}
@@ -191,10 +155,9 @@ function onRowItemChange(s){s.closest('.itemRow').querySelector('.itOther').styl
 function onRowLaal(i){i.closest('.itemRow').querySelector('.tolaLine').innerText=i.value?weightTxt(i.value):'';}
 function getItems(){let a=[];document.querySelectorAll('.itemRow').forEach(function(r){let it=r.querySelector('.itSel').value;if(it=='Aru')it=r.querySelector('.itOther').value.trim()||'अरू';let wt=r.querySelector('.itWt').value;if(it&&wt)a.push({item:it,pcs:r.querySelector('.itPcs').value,weight:wt});});return a;}
 function showBSDate(){let v=document.getElementById('loanDate').value;document.getElementById('bsDateLine').innerText=v?'नेपाली मिति: '+(toBS(v)||v):'';}
-function addCust(){let n=document.getElementById('custName').value.trim();if(!n)return alert('नाम दिनुहोस्');data.custs.push({name:n,phone:normPhone(document.getElementById('custPhone').value)});document.getElementById('custName').value='';document.getElementById('custPhone').value='';save();alert('ग्राहक थपियो ✅');}
-function clearLoanForm(){selCust=-1;loanPhoto='';document.getElementById('photoPrev').innerHTML='';document.getElementById('custSearch').value='';document.getElementById('itemRows').innerHTML=itemRowHtml();document.getElementById('principal').value='';document.getElementById('rate').value='';document.getElementById('amtWords').innerText='';}
+function clearLoanForm(){selCust=-1;loanPhoto='';document.getElementById('photoPrev').innerHTML='';document.getElementById('custSearch').value='';document.getElementById('custPhoneLoan').value='';document.getElementById('custSug').style.display='none';document.getElementById('itemRows').innerHTML=itemRowHtml();document.getElementById('principal').value='';document.getElementById('rate').value='';document.getElementById('amtWords').innerText='';}
 function newCode(){let c;do{c='B-'+(1000+Math.floor(Math.random()*9000));}while(data.loans.some(function(l){return l.code==c;}));return c;}
-function addLoan(){let ci=selCust;if(ci<0){let q=document.getElementById('custSearch').value.trim().toLowerCase();data.custs.forEach(function(c,i){if(c.name.toLowerCase()==q)ci=i;});}let p=parseFloat(document.getElementById('principal').value),r=parseFloat(document.getElementById('rate').value),dt=document.getElementById('loanDate').value;if(ci<0||!p||!r||!dt)return alert('सबै दिनुहोस्');let items=getItems();if(!items.length)return alert('सामान दिनुहोस्');let ex=findOpenLoanForCust(ci);if(ex>=0&&confirm('चालु ऋण छ, पुरानोमै जोड्ने?')){let el=data.loans[ex];el.topups=el.topups||[];el.topups.push({amt:p,date:dt,items:items});if(!el.items)el.items=loanItems(el);items.forEach(function(x){el.items.push(x);});if(loanPhoto)el.photo=loanPhoto;clearLoanForm();save();return;}data.loans.unshift({cust:+ci,code:newCode(),token:makeToken(),photo:loanPhoto,items:items,principal:p,rate:r,date:dt,status:'open',pays:[],topups:[],closedDate:''});clearLoanForm();save();alert('ऋण सेभ भयो ✅');}
+function addLoan(){let name=document.getElementById('custSearch').value.trim(),phone=normPhone(document.getElementById('custPhoneLoan').value);let p=parseFloat(document.getElementById('principal').value),r=parseFloat(document.getElementById('rate').value),dt=document.getElementById('loanDate').value;if(!name||!p||!r||!dt)return alert('नाम, पैसा, ब्याज र मिति दिनुहोस्');let items=getItems();if(!items.length)return alert('सामान र तौल दिनुहोस्');let ci=selCust;if(ci<0){data.custs.forEach(function(c,i){if(c.name.toLowerCase()==name.toLowerCase()&&(!phone||normPhone(c.phone)==phone))ci=i;});}if(ci<0){data.custs.push({name:name,phone:phone});ci=data.custs.length-1;}else if(phone&&!data.custs[ci].phone){data.custs[ci].phone=phone;}let ex=findOpenLoanForCust(ci);if(ex>=0&&confirm('चालु ऋण छ, पुरानोमै जोड्ने?')){let el=data.loans[ex];el.topups=el.topups||[];el.topups.push({amt:p,date:dt,items:items});if(!el.items)el.items=loanItems(el);items.forEach(function(x){el.items.push(x);});if(loanPhoto)el.photo=loanPhoto;clearLoanForm();save();return;}data.loans.unshift({cust:+ci,code:newCode(),token:makeToken(),photo:loanPhoto,items:items,principal:p,rate:r,date:dt,status:'open',pays:[],topups:[],closedDate:''});clearLoanForm();save();alert('ऋण सेभ भयो ✅');}
 function addPay(i){payIdx=i;document.getElementById('payAmt').value='';document.getElementById('payWords').innerText='';document.getElementById('payDate').value=todayStr();document.getElementById('payModal').style.display='block';}
 function closePay(){document.getElementById('payModal').style.display='none';}
 function confirmPay(){let a=parseFloat(document.getElementById('payAmt').value),dt=document.getElementById('payDate').value;if(!a||!dt)return alert('पैसा र मिति दिनुहोस्');data.loans[payIdx].pays=data.loans[payIdx].pays||[];data.loans[payIdx].pays.push({amt:a,date:dt});closePay();save();}
