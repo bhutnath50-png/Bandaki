@@ -104,12 +104,12 @@ button{background:#B8860B;color:#fff;border:none;font-weight:700;cursor:pointer}
 <div class="row"><input id="oName" placeholder="👤 ग्राहकको नाम" style="flex:4">
 <button type="button" onclick="voiceInto('oName',this)" style="flex:1;background:#c0392b;font-size:20px">🎤</button></div>
 <input id="oPhone" type="tel" placeholder="📱 फोन नम्बर">
-<div id="oItemRows"></div>
-<button style="background:#2c3e50" onclick="addOrderItemRow()">➕ अरू सामान थप्नुहोस्</button>
 <input id="oNote" placeholder="✏️ अरू केही (डिजाइन, साइज...)">
+<div id="oItemRows"></div>
 <button type="button" style="background:#2c3e50" onclick="document.getElementById('oPhotoIn').click()">📷 डिजाइनको फोटो</button>
 <input type="file" id="oPhotoIn" accept="image/*" capture="environment" style="display:none" onchange="onOrderPhoto(event)">
 <div id="oPhotoPrev" style="text-align:center"></div>
+<button style="background:#2c3e50" onclick="addOrderItemRow()">➕ अरू सामान थप्नुहोस्</button>
 <div class="row"><input id="oAdvance" type="number" placeholder="Advance रू" oninput="showAdvanceWords()"><input id="oTotal" type="number" placeholder="जम्मा रू"></div>
 <p id="oAdvanceWords" style="font-size:15px;font-weight:700;color:#1e8449;text-align:center;min-height:20px"></p>
 <p id="oCalcLine" style="font-size:13px;color:#B8860B;font-weight:700;text-align:center"></p>
