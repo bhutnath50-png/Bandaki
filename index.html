@@ -32,12 +32,11 @@ button{background:#B8860B;color:#fff;border:none;font-weight:700;cursor:pointer}
 </div></div>
 
 <div id="passModal" class="modal"><div class="box">
-<h2>🔑 Password bodlao</h2>
-<p class="grey" style="font-size:13px">Notun password dile purono password diye ar keu dhukte parbe na.</p>
-<input id="newPass" type="password" placeholder="Notun password (kompokkhe 6)">
-<input id="newPass2" type="password" placeholder="Abar notun password">
-<div class="row"><button style="background:#888" onclick="closePass()">Batol</button>
-<button style="background:#c0392b" onclick="changePass()">Password bodlao</button></div>
+<h2>🔑 Change Password</h2>
+<input id="newPass" type="password" placeholder="New Password">
+<input id="newPass2" type="password" placeholder="New Password Again">
+<div class="row"><button style="background:#888" onclick="closePass()">Cancel</button>
+<button style="background:#c0392b" onclick="changePass()">Change Password</button></div>
 </div></div>
 
 <div class="card" id="loginCard" style="display:none">
@@ -52,7 +51,7 @@ button{background:#B8860B;color:#fff;border:none;font-weight:700;cursor:pointer}
 <div id="app" style="display:none">
 <div class="card" style="display:flex;justify-content:space-between;align-items:center">
 <b id="shopTitle">🏪 Dokan</b><button class="small" style="background:#c0392b" onclick="logout()">Logout</button></div>
-<button style="background:#2c3e50" onclick="document.getElementById('passModal').style.display='block'">🔑 Password bodlao (onno lok bondho korte)</button>
+<button style="background:#2c3e50" onclick="document.getElementById('passModal').style.display='block'">🔑 Change Password</button>
 <p id="cloudMini" style="text-align:center;font-size:12px;color:#1e8449"></p>
 <div class="card"><div class="row">
 <div style="text-align:center"><div class="grey" style="font-size:12px">ऋणमा दिएको (साँवा)</div><div class="bal red" id="tPrin">रू 0</div></div>
