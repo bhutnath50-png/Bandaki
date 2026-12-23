@@ -16,9 +16,20 @@ button{background:#B8860B;color:#fff;border:none;font-weight:700;cursor:pointer}
 .sug{border:1px solid #ddd;border-radius:8px;max-height:160px;overflow:auto;background:#fff;display:none}
 .sug div{padding:10px 12px;border-bottom:1px solid #eee;cursor:pointer}
 .thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid #B8860B}
+#payModal{display:none;position:fixed;left:0;top:0;width:100%;height:100%;background:#0008;z-index:99}
+#payModal .box{background:#fff;margin:25% 16px;padding:18px;border-radius:14px}
 @media print{body *{visibility:hidden}#slipArea,#slipArea *{visibility:visible}#slipArea{position:absolute;left:0;top:0;width:100%}}
 </style></head><body>
 <h1>🏦 बन्धकी खाता</h1><p style="text-align:center;color:#666;font-size:13px">सुन धितो - पैसा ऋण - ब्याज हिसाब</p>
+
+<div id="payModal"><div class="box">
+<h2>💰 कति पैसा दियो?</h2>
+<input id="payAmt" type="number" placeholder="पैसा लेख्नुहोस्" oninput="showPayWords()">
+<p id="payWords" style="font-size:16px;font-weight:700;color:#B8860B;text-align:center;min-height:22px"></p>
+<input id="payDate" type="date">
+<div class="row"><button style="background:#888" onclick="closePay()">रद्द गर्नुहोस्</button>
+<button style="background:#1e8449" onclick="confirmPay()">सेभ गर्नुहोस्</button></div>
+</div></div>
 
 <div class="card" id="loginCard" style="display:none">
 <h2>🔐 Dokan Login</h2>
@@ -77,7 +88,7 @@ button{background:#B8860B;color:#fff;border:none;font-weight:700;cursor:pointer}
 let fbURL='https://bandhaki-khata-8a6bf-default-rtdb.asia-southeast1.firebasedatabase.app';
 let fbKey='AIzaSyCYEUKWU4jTr6BrG7r0jW6hU3wpFdyNxIs';
 let user=JSON.parse(localStorage.getItem('bkUser')||'null');
-let data={custs:[],loans:[]},filter='open',selCust=-1,shopName='',loanPhoto='';
+let data={custs:[],loans:[]},filter='open',selCust=-1,shopName='',loanPhoto='',payIdx=-1;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 var BS_MONTHS=['बैशाख','जेठ','असार','साउन','भदौ','असोज','कार्तिक','मंसिर','पुस','माघ','फागुन','चैत'];
 var BS_TABLE={2080:[31,32,31,32,31,30,30,30,29,29,30,30],2081:[31,32,31,32,31,30,30,30,29,30,29,31],2082:[31,31,32,31,31,31,30,29,30,29,30,30],2083:[31,31,32,31,31,31,30,29,30,29,30,30],2084:[31,31,32,31,31,30,30,30,29,30,30,30],2085:[31,32,31,32,30,31,30,30,29,30,30,30],2086:[31,31,32,31,31,31,30,29,30,29,30,30],2087:[31,32,31,32,31,30,30,30,29,30,29,31],2088:[31,31,32,31,31,31,30,29,30,29,30,30],2089:[31,31,32,31,31,31,30,29,30,29,30,30],2090:[31,31,32,31,31,30,30,30,29,30,30,30],2091:[31,31,32,31,31,31,30,29,30,29,30,30],2092:[31,31,32,31,31,31,30,29,30,29,30,30],2093:[31,31,32,31,31,30,30,30,29,30,30,30],2094:[31,32,31,32,30,31,30,30,29,30,30,30],2095:[31,31,32,31,31,31,30,29,30,29,30,30]};
@@ -85,6 +96,7 @@ function toNepDigits(s){return String(s==null?'':s).replace(/[0-9]/g,function(d)
 var NEP_NUM=['शून्य','एक','दुई','तीन','चार','पाँच','छ','सात','आठ','नौ','दश','एघार','बाह्र','तेह्र','चौध','पन्ध्र','सोह्र','सत्र','अठार','उन्नाइस','बीस','एक्काइस','बाइस','तेइस','चौबीस','पच्चीस','छब्बीस','सत्ताइस','अठ्ठाइस','उनन्तीस','तीस','एकतीस','बत्तीस','तेत्तीस','चौंतीस','पैतीस','छत्तीस','सैतीस','अठतीस','उनन्चालीस','चालीस','एकचालीस','बयालीस','त्रिचालीस','चवालीस','पैंतालीस','छयालीस','सच्चालीस','अठचालीस','उनन्चास','पचास','एकाउन्न','बाउन्न','त्रिपन्न','चवन्न','पचपन्न','छपन्न','सन्ताउन्न','अन्ठाउन्न','उनन्साठी','साठी','एकसठ्ठी','बयसठ्ठी','त्रिसठ्ठी','चौंसठ्ठी','पैसठ्ठी','छयसठ्ठी','सडसठ्ठी','अठसठ्ठी','उनन्सत्तरी','सत्तरी','एकहत्तर','बहत्तर','त्रिहत्तर','चौहत्तर','पचहत्तर','छयहत्तर','सतहत्तर','अठहत्तर','उनासी','असी','एकासी','बयासी','त्रियासी','चौरासी','पचासी','छयासी','सतासी','अठासी','उनान्नब्बे','नब्बे','एकान्नब्बे','बयान्नब्बे','त्रियान्नब्बे','चौरान्नब्बे','पन्चान्नब्बे','छयान्नब्बे','सन्तान्नब्बे','अन्ठान्नब्बे','उनान्सय'];
 function numWords(n){n=Math.floor(n);if(!n||n<0)return'';let s='';let cr=Math.floor(n/10000000);if(cr){s+=numWords(cr)+' करोड ';n%=10000000;}let lk=Math.floor(n/100000);if(lk){s+=NEP_NUM[lk]+' लाख ';n%=100000;}let hj=Math.floor(n/1000);if(hj){s+=NEP_NUM[hj]+' हजार ';n%=1000;}let sy=Math.floor(n/100);if(sy){s+=NEP_NUM[sy]+' सय ';n%=100;}if(n)s+=NEP_NUM[n];return s.trim();}
 function showAmtWords(){let p=parseFloat(document.getElementById('principal').value),r=document.getElementById('rate').value;let t='';if(p)t='रू '+toNepDigits(p.toLocaleString('en-IN'))+' ('+numWords(p)+' रुपैयाँ)';if(r)t+=(t?' | ':'')+'ब्याज: '+toNepDigits(r)+'%';document.getElementById('amtWords').innerText=t;}
+function showPayWords(){let p=parseFloat(document.getElementById('payAmt').value);document.getElementById('payWords').innerText=p?'रू '+toNepDigits(p.toLocaleString('en-IN'))+' ('+numWords(p)+' रुपैयाँ)':'';}
 function normPhone(p){p=String(p||'').replace(/[^0-9+]/g,'');if(!p)return'';if(p[0]=='+')return p;if(p.indexOf('977')==0&&p.length==13)return'+'+p;if(p[0]=='0')p=p.slice(1);if(p.length==10&&p[0]=='9')return'+977'+p;return p;}
 function toBS(iso){if(!iso)return'';var diff=Math.floor((new Date(iso+'T00:00:00')-new Date('2023-04-14T00:00:00'))/86400000);if(diff<0)return'';var y=2080;while(BS_TABLE[y]){var tot=BS_TABLE[y].reduce(function(a,b){return a+b;},0);if(diff<tot)break;diff-=tot;y++;}if(!BS_TABLE[y])return'';var ml=BS_TABLE[y],m=0;while(m<12&&diff>=ml[m]){diff-=ml[m];m++;}return toNepDigits(diff+1)+' '+BS_MONTHS[m]+' '+toNepDigits(y);}
 function weightTxt(w){let n=parseFloat(w);return isNaN(n)||!w?(w||'-'):n+' लाल = '+(n/100)+' तोला';}
@@ -124,7 +136,9 @@ function addCust(){let n=document.getElementById('custName').value.trim();if(!n)
 function clearLoanForm(){selCust=-1;loanPhoto='';document.getElementById('photoPrev').innerHTML='';document.getElementById('custSearch').value='';document.getElementById('itemRows').innerHTML=itemRowHtml();document.getElementById('principal').value='';document.getElementById('rate').value='';document.getElementById('amtWords').innerText='';}
 function newCode(){let c;do{c='B-'+(1000+Math.floor(Math.random()*9000));}while(data.loans.some(function(l){return l.code==c;}));return c;}
 function addLoan(){let ci=selCust;if(ci<0){let q=document.getElementById('custSearch').value.trim().toLowerCase();data.custs.forEach(function(c,i){if(c.name.toLowerCase()==q)ci=i;});}let p=parseFloat(document.getElementById('principal').value),r=parseFloat(document.getElementById('rate').value),dt=document.getElementById('loanDate').value;if(ci<0||!p||!r||!dt)return alert('सबै दिनुहोस्');let items=getItems();if(!items.length)return alert('सामान दिनुहोस्');let ex=findOpenLoanForCust(ci);if(ex>=0&&confirm('चालु ऋण छ, पुरानोमै जोड्ने?')){let el=data.loans[ex];el.topups=el.topups||[];el.topups.push({amt:p,date:dt,items:items});if(!el.items)el.items=loanItems(el);items.forEach(function(x){el.items.push(x);});if(loanPhoto)el.photo=loanPhoto;clearLoanForm();save();return;}data.loans.unshift({cust:+ci,code:newCode(),token:makeToken(),photo:loanPhoto,items:items,principal:p,rate:r,date:dt,status:'open',pays:[],topups:[],closedDate:''});clearLoanForm();save();alert('ऋण सेभ भयो ✅');}
-function addPay(i){let a=parseFloat(prompt('कति पैसा दियो?'));if(!a)return;let dt=prompt('मिति (YYYY-MM-DD)',todayStr());if(!dt)return;data.loans[i].pays=data.loans[i].pays||[];data.loans[i].pays.push({amt:a,date:dt});save();}
+function addPay(i){payIdx=i;document.getElementById('payAmt').value='';document.getElementById('payWords').innerText='';document.getElementById('payDate').value=todayStr();document.getElementById('payModal').style.display='block';}
+function closePay(){document.getElementById('payModal').style.display='none';}
+function confirmPay(){let a=parseFloat(document.getElementById('payAmt').value),dt=document.getElementById('payDate').value;if(!a||!dt)return alert('पैसा र मिति दिनुहोस्');data.loans[payIdx].pays=data.loans[payIdx].pays||[];data.loans[payIdx].pays.push({amt:a,date:dt});closePay();save();}
 function releaseLoan(i){let c=calcLoan(data.loans[i]);if(!confirm('बाँकी: '+fmt(Math.max(0,c.due))+'\nसुन फिर्ता गर्ने?'))return;data.loans[i].status='closed';data.loans[i].closedDate=todayStr();save();}
 function delLoan(i){if(confirm('मेट्ने पक्का?')){data.loans.splice(i,1);save();}}
 function showSlip(i){let l=data.loans[i],c=calcLoan(l),cust=data.custs[l.cust];document.getElementById('slipArea').innerHTML='<div style="border:2px solid #B8860B;border-radius:10px;padding:14px;text-align:center">'+(l.photo?'<img class="thumb" src="'+l.photo+'">':'')+'<p style="font-size:34px;font-weight:900;color:#B8860B">'+esc(l.code)+'</p><p style="font-size:20px;font-weight:700">'+esc(cust?cust.name:'')+'</p><p>'+loanItems(l).map(function(x){return esc(x.item)+(x.pcs?' - '+esc(x.pcs)+' पिस':'')+' ('+esc(weightTxt(x.weight))+')';}).join('<br>')+'</p><p>मिति: '+(toBS(l.date)||l.date)+'</p><p style="font-size:20px">पैसा: <b>'+fmt(c.totalPrin)+' ('+l.rate+'%)</b></p><p style="font-size:14px;color:#B8860B;font-weight:700">('+numWords(c.totalPrin)+' रुपैयाँ)</p></div>';document.getElementById('slipCard').style.display='block';document.getElementById('slipCard').scrollIntoView();}
