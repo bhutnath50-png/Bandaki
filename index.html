@@ -56,6 +56,7 @@ button{background:#B8860B;color:#fff;border:none;font-weight:700;cursor:pointer}
 <input id="pass" type="password" placeholder="3. Password (kompokkhe 6)">
 <button onclick="doAuth(false)">Login</button>
 <button style="background:#2c3e50" onclick="doAuth(true)">Notun Dokan Account Kholo</button>
+<button style="background:#fff;color:#c0392b;border:1px solid #c0392b" onclick="resetPass()">Password bhule gecho?</button>
 <p id="loginMsg" class="grey" style="font-size:13px"></p></div>
 
 <div id="app" style="display:none">
@@ -119,6 +120,7 @@ let fbURL='https://bandhaki-khata-8a6bf-default-rtdb.asia-southeast1.firebasedat
 let fbKey='AIzaSyCYEUKWU4jTr6BrG7r0jW6hU3wpFdyNxIs';
 let user=JSON.parse(localStorage.getItem('bkUser')||'null');
 let data={custs:[],loans:[]},filter='open',selCust=-1,shopName='',loanPhoto='',payIdx=-1,subObj=null;
+function resetPass(){let email=document.getElementById('email').value.trim();if(!email)return alert('Age email ta lekho');fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key='+fbKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestType:'PASSWORD_RESET',email:email})}).then(function(r){return r.json();}).then(function(res){if(res.error)throw res.error.message;alert('✅ Email pathano hoyeche. Gmail khule link e chap diye notun password bosao. Spam eo dekho.');}).catch(function(e){alert('❌ '+e);});}
 function hashCode(s){let h=0;for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0;}return h.toString(36).toUpperCase();}
 function codeFor(uid,until){return until+'-'+hashCode(uid+until+SECRET);}
 function makeCode(){let uid=document.getElementById('admUid').value.trim(),m=+document.getElementById('admMonths').value;if(!uid)return alert('UID dao');let d=new Date();d.setMonth(d.getMonth()+m);let until=d.toISOString().slice(0,10);document.getElementById('admCode').innerText=codeFor(uid,until);}
