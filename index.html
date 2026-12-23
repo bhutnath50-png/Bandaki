@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ne"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>बन्धकी खाता</title><meta name="theme-color" content="#B8860B">
+<title>बन्धकी खाता</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#B8860B">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}body{background:#FFF8E7;padding:14px;max-width:480px;margin:auto}
 h1{text-align:center;color:#B8860B;font-size:22px;margin:8px 0}h2{font-size:16px;margin:14px 0 8px}
@@ -94,6 +94,7 @@ button{background:#B8860B;color:#fff;border:none;font-weight:700;cursor:pointer}
 </div>
 <div class="card" id="custView" style="display:none;text-align:center"></div>
 <script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 let ADMIN_EMAIL='bhutnath50@gmail.com';let SECRET='bandhaki2026gopon';
 let fbURL='https://bandhaki-khata-8a6bf-default-rtdb.asia-southeast1.firebasedatabase.app';
 let fbKey='AIzaSyCYEUKWU4jTr6BrG7r0jW6hU3wpFdyNxIs';
