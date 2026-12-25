@@ -181,4 +181,4 @@ function save(){localStorage.setItem('goldLoan_'+user.uid,JSON.stringify(data));
 let qp=new URLSearchParams(location.search);
 if(qp.get('v'))showCustomerView(qp.get('v'));else if(qp.get('k'))showKarigarView(qp.get('k'));else if(user&&Date.now()<user.exp)startApp();else loginCard.style.display='block';
 translatePage();
-</script></body></html>
+</script><script>setInterval(()=>{document.title='मेरो पसल';document.querySelectorAll('body *').forEach(e=>{if(!e.children.length&&e.textContent.includes('बन्धकी खाता'))e.textContent=e.textContent.replaceAll('बन्धकी खाता','मेरो पसल')})},500)</script></body></html>
