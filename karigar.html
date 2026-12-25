@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="ne"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>🔨 कारीगर खाता</title><style>*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}body{background:#FFF8E7;padding:14px;max-width:480px;margin:auto}h1{text-align:center;color:#B8860B;font-size:22px;margin:8px}.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #0001}input,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ddd;font-size:15px}button{background:#B8860B;color:#fff;border:none;font-weight:700}.shop{border:2px solid #B8860B;border-radius:12px;padding:10px;margin:10px 0}.grey{color:#666}.red{color:#c0392b}.green{color:#1e8449}</style></head><body>
+<h1>🔨 कारीगर खाता</h1>
+<div class="card" id="loginCard">
+<input id="kName" placeholder="तपाईँको नाम (नयाँ भए)">
+<input id="kEmail" type="email" placeholder="Email">
+<input id="kPass" type="password" placeholder="पासवर्ड">
+<button onclick="auth(0)">लगइन</button>
+<button style="background:#2c3e50" onclick="auth(1)">नयाँ खाता खोल्नुहोस्</button>
+<p id="msg" class="grey"></p>
+</div>
+<div id="app" style="display:none">
+<div class="card" style="text-align:center">
+<div class="grey">तपाईँको कोड (दोकानलाई दिनुहोस्)</div>
+<div id="myCode" style="font-size:34px;font-weight:900;color:#B8860B"></div>
+<button style="background:#1e8449" onclick="navigator.clipboard.writeText(myCode.innerText);alert('✅ Copy भयो')">📋 Copy</button>
+<button style="background:#888" onclick="localStorage.removeItem('karUser');location.reload()">बाहिर निस्कनुहोस्</button>
+</div>
+<div class="card"><h2>🏪 मेरो दोकानहरू</h2><div id="shopList">लोड हुँदैछ...</div></div>
+</div>
+<script>
+let fb='https://bandhaki-khata-8a6bf-default-rtdb.asia-southeast1.firebasedatabase.app',key='AIzaSyCYEUKWU4jTr6BrG7r0jW6hU3wpFdyNxIs';
+let user=JSON.parse(localStorage.getItem('karUser')||'null');
+let codeOf=uid=>{let h=0;for(let i=0;i<uid.length;i++)h=(h*31+uid.charCodeAt(i))>>>0;return 'K-'+h.toString(36).toUpperCase().padStart(6,'0').slice(-6)};
+let esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let arr=v=>Array.isArray(v)?v:Object.values(v||{});
+function auth(nw){msg.innerText='⏳...';fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+(nw?'signUp':'signInWithPassword')+'?key='+key,{method:'POST',body:JSON.stringify({email:kEmail.value.trim(),password:kPass.value,returnSecureToken:true})}).then(r=>r.json()).then(d=>{if(d.error)throw d.error.message;user={uid:d.localId,email:d.email,token:d.idToken,name:kName.value.trim()};localStorage.setItem('karUser',JSON.stringify(user));saveProfile();show()}).catch(e=>msg.innerText='❌ '+e)}
+function saveProfile(){fetch(fb+'/karigars/'+user.uid+'.json?auth='+user.token,{method:'PUT',body:JSON.stringify({name:user.name||'',email:user.email,code:codeOf(user.uid)})});fetch(fb+'/karigarCodes/'+codeOf(user.uid)+'.json?auth='+user.token,{method:'PUT',body:JSON.stringify(user.uid)})}
+function show(){loginCard.style.display='none';app.style.display='block';myCode.innerText=codeOf(user.uid);loadShops()}
+function loadShops(){fetch(fb+'/karigarShops/'+user.uid+'.json?auth='+user.token).then(r=>r.json()).then(all=>{let rows=Object.values(all||{});if(!rows.length){shopList.innerHTML='अहिलेसम्म कुनै दोकान जोडिएको छैन।<br>माथिको कोड दोकानलाई दिनुहोस्।';return}shopList.innerHTML=rows.map(s=>{let g=0,b=0;arr(s.report).forEach(e=>{g+=+e.gold||0;if(e.final!==''&&e.final!=null)b+=(+e.final)+(+e.jorti||0)});let bal=Math.round((g-b)*10)/10,jobs=arr(s.jobs);return `<div class="shop"><b style="font-size:18px">🏪 ${esc(s.shop)}</b><div style="font-size:17px">${bal>0?'<b class="red">बाँकी सुन: '+bal+' लाल</b>':bal<0?'<b>सुन पाउनु बाँकी: '+(-bal)+' लाल</b>':'<b class="green">✅ हिसाब मिल्यो</b>'}</div><div>⏳ बाँकी काम: <b>${jobs.length}</b> वटा</div>${jobs.map(j=>`<div class="grey">• ${esc(j.code)} ${esc(j.item)}${j.size?' ('+esc(j.size)+')':''} | सुन ${esc(j.gold)} लाल</div>`).join('')}</div>`}).join('')}).catch(()=>shopList.innerText='❌ लोड भएन')}
+if(user)show();
+</script></body></html>
