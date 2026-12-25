@@ -199,4 +199,15 @@ function openDashOrder(code){let i=data.orders.findIndex(o=>o.code==code);if(i<0
 <script>
 setInterval(()=>{try{if(!user||!data||!data.orders)return;let k='bk_'+user.uid,last=localStorage.getItem(k);if(last&&(Date.now()-last)<7*864e5)return;localStorage.setItem(k,Date.now());fetch(fb+'/backups/'+user.uid+'/'+today()+'.json?auth='+user.token,{method:'PUT',body:JSON.stringify({data,shopName,email:user.email,sub:subObj,updated:Date.now()})}).then(r=>{if(!r.ok)localStorage.removeItem(k)}).catch(()=>localStorage.removeItem(k))}catch(e){}},5000);
 </script>
+<script>
+(function(){
+let oldPublish=publishKarigar;
+publishKarigar=function(name,cb){oldPublish(name,cb);let code=(data.karCodes||{})[name];if(!code||!user)return;fetch(fb+'/karigarCodes/'+code.trim().toUpperCase()+'.json').then(r=>r.json()).then(kuid=>{if(!kuid)return;let ents=karEntries().filter(e=>e.name==name);let jobs=ents.filter(e=>!e.arch&&e.final===null).map(e=>({code:e.o.code,item:e.x.item||'',size:e.x.size||'',weight:e.x.weight||'',note:e.x.note||'',photo:e.x.photo||'',gold:e.gold,delivery:e.o.delivery||''}));let report=ents.map(e=>({code:e.o.code,item:e.x.item||'',size:e.x.size||'',date:e.date,gold:e.gold,final:e.final??'',jorti:e.jorti}));fetch(fb+'/karigarShops/'+kuid+'/'+user.uid+'.json?auth='+user.token,{method:'PUT',body:JSON.stringify({shop:shopName,name,jobs,report})})}).catch(()=>{})};
+let card=document.createElement('div');card.className='card';card.style.border='2px solid #8e44ad';
+card.innerHTML='<h2>🔨 कारीगर App जोड्नुहोस्</h2><select id="kcName"></select><input id="kcCode" placeholder="कारीगरको कोड (K-XXXXXX)"><button style="background:#8e44ad" onclick="saveKarCode()">✅ जोड्नुहोस्</button>';
+karigarPage.insertBefore(card,karigarPage.firstChild);
+window.saveKarCode=function(){let n=kcName.value,c=kcCode.value.trim().toUpperCase();if(!n||!c)return alert('नाम र कोड दिनुहोस्');data.karCodes=data.karCodes||{};data.karCodes[n]=c;save();publishKarigar(n);alert('✅ '+n+' जोडियो')};
+setInterval(()=>{try{let names=karNames(),cur=kcName.value,h=names.map(n=>'<option>'+n+'</option>').join('');if(kcName.innerHTML!=h){kcName.innerHTML=h;if(names.includes(cur))kcName.value=cur}let c=(data.karCodes||{})[kcName.value];if(c&&document.activeElement!=kcCode)kcCode.value=c}catch(e){}},2000);
+})();
+</script>
 </body></html>
