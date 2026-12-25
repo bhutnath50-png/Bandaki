@@ -197,6 +197,6 @@ document.addEventListener('click',e=>{let d=document.getElementById('dashPage');
 function openDashOrder(code){let i=data.orders.findIndex(o=>o.code==code);if(i<0)return;document.getElementById('dashPage')?.remove();openKarigar(i)};
 </script>
 <script>
-setInterval(()=>{try{if(!user||!data||!data.orders)return;let k='bk_'+user.uid,last=localStorage.getItem(k);if(last&&(Date.now()-last)<7*864e5)return;localStorage.setItem(k,Date.now());fetch(fb+'/backups/'+user.uid+'/'+today()+'.json?auth='+user.token,{method:'PUT',body:JSON.stringify({data,shopName,email:user.email,sub:subObj,updated:Date.now()})}).catch(()=>localStorage.removeItem(k))}catch(e){}},5000);
+setInterval(()=>{try{if(!user||!data||!data.orders)return;let k='bk_'+user.uid,last=localStorage.getItem(k);if(last&&(Date.now()-last)<7*864e5)return;localStorage.setItem(k,Date.now());fetch(fb+'/backups/'+user.uid+'/'+today()+'.json?auth='+user.token,{method:'PUT',body:JSON.stringify({data,shopName,email:user.email,sub:subObj,updated:Date.now()})}).then(r=>{if(!r.ok)localStorage.removeItem(k)}).catch(()=>localStorage.removeItem(k))}catch(e){}},5000);
 </script>
 </body></html>
