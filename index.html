@@ -39,7 +39,7 @@
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 let LANG=localStorage.getItem('bkLang')||'ne',UNIT=localStorage.getItem('bkUnit')||'tola',curPage='o';
 function toggleLang(){localStorage.setItem('bkLang',LANG=='en'?'ne':'en');location.reload()}
-function toggleUnit(){localStorage.setItem('bkUnit',UNIT=='gram'?'tola':'gram');location.reload()}
+function toggleUnit(){localStorage.setItem('bkUnit',UNIT=='gram'?'tola':'gram');location.reload()}let KARAT=+localStorage.getItem('bkKarat')||24;function toggleKarat(){localStorage.setItem('bkKarat',KARAT==24?22:24);location.reload()}function effRate(){return Math.round((+goldRate.value||0)*KARAT/24)}
 let $=id=>document.getElementById(id),ADMIN='bhutnath50@gmail.com',SECRET='bandhaki2026gopon',fb='https://bandhaki-khata-8a6bf-default-rtdb.asia-southeast1.firebasedatabase.app',key='AIzaSyCYEUKWU4jTr6BrG7r0jW6hU3wpFdyNxIs';
 let user=JSON.parse(localStorage.getItem('bkUser')||'null'),data={custs:[],loans:[],orders:[],karArchive:[],karTokens:{}},filter='open',selCust=-1,shopName='',loanPhotos=[],payIdx=-1,karIdx=-1,karItemIdx=-1,subObj=null,deferred=null,billIdx=-1,billText='',editIdx=-1;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});if(matchMedia('(display-mode: standalone)').matches)installBtn.style.display='none';
